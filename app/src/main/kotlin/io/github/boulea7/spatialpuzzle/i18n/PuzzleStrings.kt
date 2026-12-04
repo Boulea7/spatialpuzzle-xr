@@ -87,6 +87,33 @@ data class PuzzleStrings(
     val clearData: String,
     val clearDataConfirm: String,
     val clearDataDone: String,
+
+    // ---- WP5 内置图库 14 张图片中性标题（与 assets/gallery/gallery.json 一致） ----
+    val galleryTitleBricks051: String,
+    val galleryTitleBricks059: String,
+    val galleryTitleBricks060: String,
+    val galleryTitleCarpet012: String,
+    val galleryTitleFabric004: String,
+    val galleryTitleDiamondplate: String,
+    val galleryTitleGalaxy: String,
+    val galleryTitleNebula: String,
+    val galleryTitleBand: String,
+    val galleryTitleDay: String,
+    val galleryTitleRippleCyan: String,
+    val galleryTitleWoodRings: String,
+    val galleryTitlePineGrid: String,
+    val galleryTitleVioletGoldOrbit: String,
+
+    // ---- WP5 四通道本地导入（Photo Picker / SAF / 分享 / GazeDrop） ----
+    val importFromPhotos: String,
+    val importFromFiles: String,
+    val importFromShare: String,
+    val importGazedrop: String,
+    val gazedropEmpty: String,
+    val imageUnreadable: String,
+    val pickerUnavailable: String,
+    val importing: String,
+    val importDone: String,
 )
 
 object PuzzleStringsBank {
@@ -143,6 +170,31 @@ object PuzzleStringsBank {
         clearData = "清除全部数据",
         clearDataConfirm = "将删除存档、战绩与导入图片（设置保留），确定？",
         clearDataDone = "已清除全部数据",
+
+        galleryTitleBricks051 = "红砖墙纹理",
+        galleryTitleBricks059 = "暖褐砖墙",
+        galleryTitleBricks060 = "灰调砖墙",
+        galleryTitleCarpet012 = "编织地毯",
+        galleryTitleFabric004 = "织物纹理",
+        galleryTitleDiamondplate = "花纹钢板",
+        galleryTitleGalaxy = "银河星野",
+        galleryTitleNebula = "彩色星云",
+        galleryTitleBand = "星带",
+        galleryTitleDay = "晴空云带",
+        galleryTitleRippleCyan = "青蓝波纹",
+        galleryTitleWoodRings = "暖木年轮",
+        galleryTitlePineGrid = "松绿方格",
+        galleryTitleVioletGoldOrbit = "紫金星轨",
+
+        importFromPhotos = "从相册选择",
+        importFromFiles = "从文件选择",
+        importFromShare = "从分享导入",
+        importGazedrop = "从 GazeDrop 收件箱导入",
+        gazedropEmpty = "GazeDrop 收件箱里还没有图片，用 GazeDrop 投一张试试",
+        imageUnreadable = "这张图片无法读取，请重新选择",
+        pickerUnavailable = "系统选择器未能打开，可从相册分享一张图片",
+        importing = "正在导入图片…",
+        importDone = "图片已加入图库",
     )
 
     val EN_US: PuzzleStrings = PuzzleStrings(
@@ -197,6 +249,31 @@ object PuzzleStringsBank {
         clearData = "Clear all data",
         clearDataConfirm = "This deletes saves, records and imported images; settings are kept. Continue?",
         clearDataDone = "All data cleared",
+
+        galleryTitleBricks051 = "Red Brick Wall",
+        galleryTitleBricks059 = "Warm Brown Bricks",
+        galleryTitleBricks060 = "Grey Bricks",
+        galleryTitleCarpet012 = "Woven Carpet",
+        galleryTitleFabric004 = "Fabric Weave",
+        galleryTitleDiamondplate = "Diamond Plate",
+        galleryTitleGalaxy = "Galaxy Field",
+        galleryTitleNebula = "Color Nebula",
+        galleryTitleBand = "Star Band",
+        galleryTitleDay = "Day Sky",
+        galleryTitleRippleCyan = "Cyan Ripples",
+        galleryTitleWoodRings = "Warm Wood Rings",
+        galleryTitlePineGrid = "Pine Grid",
+        galleryTitleVioletGoldOrbit = "Violet Gold Orbits",
+
+        importFromPhotos = "Choose from photos",
+        importFromFiles = "Choose from files",
+        importFromShare = "Import from share",
+        importGazedrop = "Import from GazeDrop inbox",
+        gazedropEmpty = "No images in the GazeDrop inbox yet — send one with GazeDrop",
+        imageUnreadable = "This image cannot be read; please choose another",
+        pickerUnavailable = "The system picker could not open; you can share an image from your gallery",
+        importing = "Importing image…",
+        importDone = "Image added to gallery",
     )
 
     /** 按语言取文案银行；未知值回退中文（默认语言）。 */

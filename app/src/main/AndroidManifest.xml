@@ -57,6 +57,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!--
+              WP5 image import channel: receive image shares from the system
+              gallery / files / other apps (SPEC §3.1 channel 2). The shared
+              content:// URI is decoded by ImagePipeline and copied into the
+              app-private images directory; no storage permission is declared.
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+
             <meta-data
                 android:name="pico.spatial.windowcontainer.id"
                 android:value="MainPlanarWindow" />
