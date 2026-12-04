@@ -79,17 +79,26 @@ fun PuzzleBoardCanvas(
             ?.let { latestLock[0] = it.id; latestLock[1] = SystemClock.uptimeMillis() }
     }
 
-    // 脉冲相位（Hint 橙脉冲 / 锁定金边呼吸）。无活动脉冲时不读取，避免常驻重绘。
-    val pulseTransition = androidx.compose.animation.core.rememberInfiniteTransition(label = "puzzle-pulse")
-    val pulse by pulseTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-            animation = androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.LinearEasing),
-            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse,
-        ),
-        label = "pulse",
-    )
+    // 脉冲相位（Hint 橙脉冲 / 锁定金边呼吸 / 拖拽候选高亮）。截图确定性帧
+    // （screenshotSettled）不创建常驻 InfiniteTransition：Robolectric 暂停 Looper
+    // 的 idle() 会持续泵帧，无限动画会让商店截图捕获长时间空转；静态 0.5 与
+    // drawHintMark(staticOnly) 的确定性帧一致。生产路径（screenshotSettled=false）
+    // 行为不变。
+    val pulse: Float = if (screenshotSettled) {
+        0.5f
+    } else {
+        val pulseTransition = androidx.compose.animation.core.rememberInfiniteTransition(label = "puzzle-pulse")
+        val animatedPulse by pulseTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                animation = androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.LinearEasing),
+                repeatMode = androidx.compose.animation.core.RepeatMode.Reverse,
+            ),
+            label = "pulse",
+        )
+        animatedPulse
+    }
 
     val latestState by rememberUpdatedState(state)
     val latestGrab by rememberUpdatedState(onGrabPiece)

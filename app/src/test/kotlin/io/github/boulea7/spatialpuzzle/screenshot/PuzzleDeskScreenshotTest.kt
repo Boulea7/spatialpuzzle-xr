@@ -23,16 +23,19 @@ import java.io.FileInputStream
 
 /**
  * WP7 W1 对局台真实帧截图测试（Robolectric NATIVE 图形 + Roborazzi）：
- * 渲染真实 [PuzzleDesk]（真实 PuzzleController 固定种子对局 + 确定性砖纹
- * 切片源）与 [CropScreen]，断言 PNG 写出、体积合理且 IHDR 尺寸精确。
+ * 渲染真实 [PuzzleDesk]（真实 PuzzleController 固定种子对局 + 直接解码仓内
+ * 14 张原创场景 JPEG 的 [FixturePieceArtSource]，切片走生产
+ * [io.github.boulea7.spatialpuzzle.data.GalleryRepository.slicePieces]）与
+ * [CropScreen]，断言 PNG 写出、体积合理且 IHDR 尺寸精确。
  *
  * 尺寸契约（dp × xhdpi density 2）：W1 默认 1280×860dp → 2560×1720px。
  * 输出目录由 `store.screens.dir` 注入：
  * - 普通 `testDebugUnitTest` → app/build/store-screens（不碰 tracked 帧）；
- * - `:app:recordPuzzleScreens` → store/screens/（提交的商店/文档帧）。
+ * - `:app:recordStoreScreens`（与兼容别名 `:app:recordPuzzleScreens` 同过滤器）
+ *   → store/screens/（提交的商店/文档帧）。
  *
- * 必需帧（WP7 验收）：real-desk-zh.png、real-desk-en.png、
- * real-complete-zh.png、real-crop-zh.png。
+ * 必需帧：real-desk-zh.png、real-desk-en.png、real-desk-n3-zh.png、
+ * real-desk-n5-zh.png（布局回归）、real-complete-zh.png、real-crop-zh.png。
  */
 @RunWith(RobolectricTestRunner::class)
 class PuzzleDeskScreenshotTest {
@@ -76,6 +79,58 @@ class PuzzleDeskScreenshotTest {
         )
         capturePng(
             fileName = "real-desk-en.png",
+            expectedWidthPx = PuzzleScreenshotFixtures.DESK_WIDTH_PX,
+            expectedHeightPx = PuzzleScreenshotFixtures.DESK_HEIGHT_PX,
+        ) {
+            PuzzleDesk(
+                controller = bundle.controller,
+                artSource = FixturePieceArtSource(),
+                onOpenGallery = {},
+                onOpenSettings = {},
+                screenshotSettled = true,
+                spatialChrome = false,
+            )
+        }
+    }
+
+    @Test
+    @Config(qualifiers = DESK_QUALIFIERS, application = Application::class)
+    fun realDeskN3ChineseLayoutCheck() {
+        val bundle = PuzzleScreenshotFixtures.midGameBundle(
+            tempRoot = tempFolder.root,
+            locale = LocaleTag.ZH_CN,
+            lockedCount = 3,
+            withHint = false,
+            gridN = 3,
+        )
+        capturePng(
+            fileName = "real-desk-n3-zh.png",
+            expectedWidthPx = PuzzleScreenshotFixtures.DESK_WIDTH_PX,
+            expectedHeightPx = PuzzleScreenshotFixtures.DESK_HEIGHT_PX,
+        ) {
+            PuzzleDesk(
+                controller = bundle.controller,
+                artSource = FixturePieceArtSource(),
+                onOpenGallery = {},
+                onOpenSettings = {},
+                screenshotSettled = true,
+                spatialChrome = false,
+            )
+        }
+    }
+
+    @Test
+    @Config(qualifiers = DESK_QUALIFIERS, application = Application::class)
+    fun realDeskN5ChineseLayoutCheck() {
+        val bundle = PuzzleScreenshotFixtures.midGameBundle(
+            tempRoot = tempFolder.root,
+            locale = LocaleTag.ZH_CN,
+            lockedCount = 4,
+            withHint = false,
+            gridN = 5,
+        )
+        capturePng(
+            fileName = "real-desk-n5-zh.png",
             expectedWidthPx = PuzzleScreenshotFixtures.DESK_WIDTH_PX,
             expectedHeightPx = PuzzleScreenshotFixtures.DESK_HEIGHT_PX,
         ) {

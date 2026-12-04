@@ -17,8 +17,8 @@ import org.junit.Test
  *
  * 尺寸锚点（任务契约）：
  * - 默认窗 1280×860dp @xhdpi(density=2) → 2560×1720px，n=4 棋盘 ≈640dp；
- * - 同窗 n=3 / 9 槽 → 右侧 2 列托盘槽 ≈110dp；
- * - n=5 棋盘格 ≥80dp（默认窗实际 128dp），棋盘 ≥480dp；
+ * - 同窗 n=3 / 9 槽 → 棋盘 + 右侧 3 列×3 行托盘成组居中，槽 ≈110dp；
+ * - n=5 → 托盘 5 列×5 行、槽 ≈104dp，棋盘格 128dp（≥80dp 地板）；
  * - 最小宽 960×640dp（1920×1280px）→ BOTTOM_WRAP，槽位在 trayRect 内且
  *   位于底部控制条预留带之上；
  * - 命中优先级：拖拽中 > 未锁 Board > Tray；锁定片不响应；
@@ -54,8 +54,8 @@ class DeskLayoutTest {
         val l = layout(n = 3, trayCount = 9)
         assertEquals(DeskLayoutMode.SIDE_RAIL, l.mode)
         assertEquals(9, l.traySlots.size)
-        // 9 槽 2 列 → 5 行；高度可容纳 110dp 目标槽（slotByHeight≈115.2dp），
-        // 宽度约束更松，故槽位 = 目标 110dp = 220px。
+        // 9 槽按 n=3 排成 3 列 × 3 行；高度方向可容纳约 200dp 槽，宽度方向约
+        // 181dp，均高于 110dp 目标，故槽位取目标 110dp = 220px。
         l.traySlots.forEach { slot ->
             assertEquals(220f, slot.width, 1.5f)
             assertEquals(220f, slot.height, 1.5f)
@@ -80,6 +80,73 @@ class DeskLayoutTest {
             l.boardRect.width / DENSITY_XHDPI >= 480f)
         // 默认窗棋盘仍由高度决定为 640dp，格 128dp。
         assertEquals(128f, cellDp, 1f)
+    }
+
+    @Test
+    fun sideRailPlacesTrayAdjacentToBoardAndCentersTheCluster() {
+        // W1 布局修订（商店帧评审）：旧算法把 2 列窄托盘右贴缘、棋盘居左，
+        // 中间留下约 437dp 空当；新算法把棋盘 + 紧邻 n×n 托盘作为整体居中。
+        val l = layout(n = 4, trayCount = 16)
+        assertEquals(DeskLayoutMode.SIDE_RAIL, l.mode)
+        val d = DENSITY_XHDPI
+        val regionLeft = OUTER_PAD_DP * d
+        val regionRight = DEFAULT_W_PX - OUTER_PAD_DP * d
+
+        // 棋盘仍由高度决定为 640dp 正方形、格 320px。
+        assertEquals(1280f, l.boardRect.width, 2f)
+        assertEquals(1280f, l.boardRect.height, 2f)
+        assertEquals(320f, l.boardCellPx, 0.5f)
+
+        // 托盘紧贴棋盘右侧，间距恰为 GAP_DP（16dp = 32px），不再有大空当。
+        assertEquals(GAP_DP * d, l.trayRect.left - l.boardRect.right, 1f)
+        assertTrue(l.trayRect.left - l.boardRect.right <= GAP_DP * d + 1f)
+
+        // 集群在可用区域内水平居中：左右外边距相等且为正。
+        val leftMargin = l.boardRect.left - regionLeft
+        val rightMargin = regionRight - l.trayRect.right
+        assertEquals(leftMargin, rightMargin, 1f)
+        assertTrue("cluster should be inset from region edges, left=$leftMargin", leftMargin > 0f)
+
+        // 托盘为 4 列 × 4 行，槽位 110dp（220px）——旧 2 列 8 行时仅约 67dp。
+        val columnLefts = l.traySlots.map { it.left }.distinct().sorted()
+        assertEquals(4, columnLefts.size)
+        l.traySlots.forEach { slot ->
+            assertEquals(220f, slot.width, 1.5f)
+            assertEquals(220f, slot.height, 1.5f)
+            assertTrue("slot $slot outside tray ${l.trayRect}", slot.left >= l.trayRect.left - 1f)
+            assertTrue(slot.right <= l.trayRect.right + 1f)
+            assertTrue(slot.top >= l.trayRect.top - 1f)
+            assertTrue(slot.bottom <= l.trayRect.bottom + 1f)
+        }
+        // 全部几何落在 2560×1720 窗内。
+        assertTrue(l.trayRect.right <= DEFAULT_W_PX + 1f)
+        assertTrue(l.boardRect.top >= 0f && l.boardRect.bottom <= DEFAULT_H_PX + 1f)
+    }
+
+    @Test
+    fun sideRailN3AndN5UseNColumnsWithReadableSlotsAndCells() {
+        val n3 = layout(n = 3, trayCount = 9)
+        assertEquals(DeskLayoutMode.SIDE_RAIL, n3.mode)
+        assertEquals(3, n3.traySlots.map { it.left }.distinct().size)
+        n3.traySlots.forEach { slot ->
+            assertEquals(220f, slot.width, 1.5f) // 110dp 目标槽
+            assertEquals(220f, slot.height, 1.5f)
+        }
+
+        val n5 = layout(n = 5, trayCount = 25)
+        assertEquals(DeskLayoutMode.SIDE_RAIL, n5.mode)
+        assertEquals(5, n5.traySlots.map { it.left }.distinct().size)
+        val cellDp = n5.boardCellPx / DENSITY_XHDPI
+        assertTrue("n=5 board cell ${cellDp}dp should be >= 80dp", cellDp >= 80f)
+        n5.traySlots.forEach { slot ->
+            val slotDp = slot.width / DENSITY_XHDPI
+            // 宽度约束下 n=5 槽位约 104dp（208px），远大于旧 2 列 13 行的 ~37dp。
+            assertTrue("n=5 tray slot ${slotDp}dp should stay >= 96dp", slotDp >= 96f)
+            assertTrue(slot.left >= n5.trayRect.left - 1f)
+            assertTrue(slot.right <= n5.trayRect.right + 1f)
+        }
+        // 棋盘与托盘相邻不重叠。
+        assertTrue(n5.trayRect.left >= n5.boardRect.right - 1f)
     }
 
     @Test
@@ -244,7 +311,7 @@ class DeskLayoutTest {
         grabbedPieceId: String? = null,
     ): PuzzleState = PuzzleState(
         config = PuzzleConfig(
-            imageKey = "builtin:bricks051",
+            imageKey = "builtin:sunset-mountains",
             gridN = 3,
             seed = 88213L,
             edgeStyle = EdgeStyle.JIGSAW,

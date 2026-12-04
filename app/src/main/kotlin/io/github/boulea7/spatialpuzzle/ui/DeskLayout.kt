@@ -22,9 +22,10 @@ import kotlin.math.sqrt
  * 不占用 Canvas 坐标原点）。
  *
  * 两种排布：
- * - [DeskLayoutMode.SIDE_RAIL]：宽窗（≥ [NARROW_WIDTH_DP]）棋盘居左、
- *   右侧 2 列托盘槽；1280×860dp @density2、n=4 时棋盘约 640dp，
- *   n=3 / trayCount=9 时托盘槽约 110dp（SPEC §5.3.2 托盘片原约 110dp）；
+ * - [DeskLayoutMode.SIDE_RAIL]：宽窗（≥ [NARROW_WIDTH_DP]）棋盘正方形与右侧
+ *   紧邻的 n×n 托盘网格（列数 = n，与棋盘同构）组成一个整体并在可用区域内
+ *   水平居中，棋盘与托盘间距恒为 [GAP_DP]；1280×860dp @density2、n=4 时
+ *   棋盘 640dp、托盘槽 110dp（4 列 × 4 行），n=5 时托盘槽约 104dp；
  * - [DeskLayoutMode.BOTTOM_WRAP]：960×640 最小宽等窄窗，托盘转到棋盘下方
  *   自动换行网格，控制条带始终在布局之外、可达。
  */
@@ -146,7 +147,13 @@ fun computeDeskLayout(
     }
 }
 
-/** 宽窗：棋盘居左正方形，右侧 2 列托盘网格；槽位按高度/宽度自适应缩小。 */
+/**
+ * 宽窗：棋盘正方形 + 紧邻的托盘网格。托盘列数取 n（trayCount=n² 时形成与棋盘
+ * 同构的 n×n 网格）；槽位先受目标 110dp 与托盘高度约束，再受「棋盘 + 间距 +
+ * 托盘栏」总宽约束。棋盘取高度允许的最大正方形；棋盘与托盘作为一个整体在区域
+ * 内水平居中，二者间距恒为 [gap]，消除旧版「棋盘居左、托盘远贴右缘、中间大片
+ * 空当」的浪费。
+ */
 private fun computeSideRail(
     regionLeft: Float,
     regionTop: Float,
@@ -161,25 +168,43 @@ private fun computeSideRail(
     trayPad: Float,
     targetSlot: Float,
 ): DeskLayout {
-    val columns = SIDE_TRAY_COLUMNS
+    val columns = sideTrayColumns(n, trayCount)
     val rows = ceil(trayCount / columns.toFloat()).toInt()
 
-    // 槽位取目标 110dp 与「在托盘带高度内放得下」「在合理栏宽内放得下」的最小值。
+    fun railWidth(slot: Float): Float =
+        columns * slot + (columns - 1) * trayGap + 2f * trayPad
+
+    // 棋盘边长先取高度可用最大值（正方形）。
+    var boardPx = regionH.coerceAtLeast(MIN_BOARD_PX)
+
+    // 槽位：目标尺寸为上限；高度方向放得下 rows 行。
     val slotByHeight = (regionH - 2f * trayPad - (rows - 1) * trayGap) / rows
-    val railMaxW = regionW * SIDE_RAIL_WIDTH_RATIO
-    val slotByWidth = (railMaxW - 2f * trayPad - (columns - 1) * trayGap) / columns
-    val slot = minOf(targetSlot, slotByHeight, slotByWidth).coerceAtLeast(MIN_SLOT_PX)
+    var slot = minOf(targetSlot, slotByHeight).coerceAtLeast(MIN_SLOT_PX)
 
-    val railW = columns * slot + (columns - 1) * trayGap + 2f * trayPad
-    val trayLeft = regionRight - railW
-    val trayRect = FloatRect(trayLeft, regionTop, regionRight, regionBottom)
+    // 宽度方向：棋盘右侧留给托盘栏 + 间距的宽度内放得下 columns 列。
+    val railAvailableW = regionW - boardPx - gap
+    val slotByWidth = (railAvailableW - 2f * trayPad - (columns - 1) * trayGap) / columns
+    if (slotByWidth < slot) slot = slotByWidth.coerceAtLeast(MIN_SLOT_PX)
+    var railW = railWidth(slot)
 
-    // 棋盘边长 = min(高度可用, 宽度扣除托盘栏与间距)；正方形。
-    val boardPx = minOf(regionH, regionW - railW - gap).coerceAtLeast(MIN_BOARD_PX)
-    val boardLeft = regionLeft
+    // 极端窄宽兜底：最小槽位下集群仍超宽时，缩小棋盘保证整体在区域内。
+    val minRailW = railWidth(MIN_SLOT_PX)
+    if (boardPx + gap + minRailW > regionW) {
+        boardPx = (regionW - gap - minRailW).coerceAtLeast(MIN_BOARD_PX)
+        slot = MIN_SLOT_PX
+        railW = minRailW
+    }
+
+    // 棋盘 + 间距 + 托盘栏组成的集群水平居中；棋盘垂直居中于区域高度。
+    val clusterW = boardPx + gap + railW
+    val clusterLeft = regionLeft + (regionW - clusterW) / 2f
+    val boardLeft = clusterLeft
     val boardTop = regionTop + (regionH - boardPx) / 2f
     val boardRect = FloatRect(boardLeft, boardTop, boardLeft + boardPx, boardTop + boardPx)
-    val boardCellPx = boardPx / n
+
+    // 托盘紧贴棋盘右侧（间距 = gap），托盘外框占满区域高度供槽位垂直居中。
+    val trayLeft = boardLeft + boardPx + gap
+    val trayRect = FloatRect(trayLeft, regionTop, trayLeft + railW, regionBottom)
 
     val slots = gridSlots(
         trayRect = trayRect,
@@ -192,11 +217,22 @@ private fun computeSideRail(
     return DeskLayout(
         boardRect = boardRect,
         trayRect = trayRect,
-        boardCellPx = boardCellPx,
+        boardCellPx = boardPx / n,
         traySlots = slots,
         piecePx = slot,
         mode = DeskLayoutMode.SIDE_RAIL,
     )
+}
+
+/**
+ * 侧栏托盘列数：面板模式 [trayCount] = n² 时直接用 n 列（3×3→3、4×4→4、
+ * 5×5→5），让托盘网格与棋盘同构、单片更大更可读；非方形计数退化为接近 sqrt
+ * 的列数并钳在 [SIDE_TRAY_MIN_COLUMNS]..[SIDE_TRAY_MAX_COLUMNS]。
+ */
+fun sideTrayColumns(n: Int, trayCount: Int): Int {
+    if (trayCount == n * n) return n.coerceIn(SIDE_TRAY_MIN_COLUMNS, SIDE_TRAY_MAX_COLUMNS)
+    return ceil(sqrt(trayCount.toFloat())).toInt()
+        .coerceIn(SIDE_TRAY_MIN_COLUMNS, SIDE_TRAY_MAX_COLUMNS)
 }
 
 /** 窄窗：托盘在棋盘下方按 sqrt(count) 列换行，棋盘在上、控制条带在更下方。 */
@@ -342,8 +378,9 @@ const val BOTTOM_TARGET_SLOT_DP: Float = 96f
 /** 宽/窄窗分界（dp 宽）：低于此值托盘转底部 wrap。 */
 const val NARROW_WIDTH_DP: Float = 1080f
 
-const val SIDE_TRAY_COLUMNS: Int = 2
-const val SIDE_RAIL_WIDTH_RATIO: Float = 0.34f
+/** 侧栏托盘列数钳制范围（面板模式实际取 n：3/4/5 列）。 */
+const val SIDE_TRAY_MIN_COLUMNS: Int = 2
+const val SIDE_TRAY_MAX_COLUMNS: Int = 5
 const val BOTTOM_MIN_COLUMNS: Int = 2
 const val BOTTOM_MAX_COLUMNS: Int = 6
 const val BOTTOM_TRAY_HEIGHT_RATIO: Float = 0.5f
