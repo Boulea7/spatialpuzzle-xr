@@ -1,0 +1,98 @@
+package io.github.boulea7.spatialpuzzle.i18n
+
+/**
+ * SpatialPuzzle 运行时双语文案表（SPEC §4 第 16 项、§5.6）。
+ *
+ * 所有用户可见字符串都必须经过本表（或 `res/values` 与 `res/values-en`
+ * 资源里的 `app_name`）；切换语言只改 [PuzzleLocale] 并重组，不重建 Activity/Stage。
+ *
+ * 约定：
+ * - [PuzzleStrings] 是不可变数据类，带占位符的键用 lambda（占位顺序两语一致）；
+ * - [PuzzleStringsBank.ZH_CN] 为默认中文（与 `res/values/` 默认资源一致），
+ *   [PuzzleStringsBank.EN_US] 为英文；
+ * - 后续工作包（WP2 领域键、WP6 对局 UI 等）按 SPEC §5.6 与任务卡逐键补齐，
+ *   zh/en 键集合必须保持一致（I18nCompletenessTest 后续落地）。
+ */
+enum class PuzzleLocale(val tag: String, val displayName: String) {
+    ZH_CN("zh-CN", "中文"),
+    EN_US("en-US", "English"),
+}
+
+data class PuzzleStrings(
+    // ---- 品牌 / 导航 ----
+    val appName: String,
+    val tagline: String,
+    /** 语言切换按钮上显示的「目标语言」名称（中文界面显示 English，反之显示 中文）。 */
+    val languageToggleLabel: String,
+    val languageToggleA11y: String,
+    /** W1 打开 W2 图库战绩窗的主按钮。 */
+    val galleryButton: String,
+    val galleryButtonA11y: String,
+    /** W2 窗口标题。 */
+    val galleryTitle: String,
+    val gallerySubtitle: String,
+
+    // ---- WP1 骨架占位 ----
+    val deskSkeletonTitle: String,
+    val deskSkeletonBody: String,
+    val galleryPlaceholderBody: String,
+    /** W2 占位能力行（后续包接入真实功能）。 */
+    val galleryFeatureLibrary: String,
+    val galleryFeatureLibraryDesc: String,
+    val galleryFeatureImport: String,
+    val galleryFeatureImportDesc: String,
+    val galleryFeatureRecords: String,
+    val galleryFeatureRecordsDesc: String,
+    val skeletonBadge: String,
+)
+
+object PuzzleStringsBank {
+
+    val ZH_CN: PuzzleStrings = PuzzleStrings(
+        appName = "空间拼图",
+        tagline = "把照片拼回房间",
+        languageToggleLabel = "English",
+        languageToggleA11y = "切换到 English",
+        galleryButton = "图库",
+        galleryButtonA11y = "打开图库与战绩窗口",
+        galleryTitle = "图库与战绩",
+        gallerySubtitle = "内置图片、我的照片与最佳纪录",
+        deskSkeletonTitle = "拼图桌骨架已就绪",
+        deskSkeletonBody = "双窗口骨架、暖纸白玻璃令牌与中英双语表已就位；拼图状态机、棋盘拖拽与图库将在后续工作包接入。",
+        galleryPlaceholderBody = "此窗口将在后续工作包接入内置 CC0 图片库、系统照片选择器 / SAF 导入与按图按难度的最佳纪录。",
+        galleryFeatureLibrary = "内置图片库",
+        galleryFeatureLibraryDesc = "原创与 CC0 纹理、风景，共 14 张",
+        galleryFeatureImport = "导入我的照片",
+        galleryFeatureImportDesc = "系统照片选择器 / 文件 / 分享，仅存本机",
+        galleryFeatureRecords = "最佳纪录",
+        galleryFeatureRecordsDesc = "按图片与难度记录最快用时与最少步数",
+        skeletonBadge = "脚手架基线 v0.1.0",
+    )
+
+    val EN_US: PuzzleStrings = PuzzleStrings(
+        appName = "SpatialPuzzle",
+        tagline = "Piece your photos back into the room",
+        languageToggleLabel = "中文",
+        languageToggleA11y = "Switch to 中文",
+        galleryButton = "Gallery",
+        galleryButtonA11y = "Open the gallery and records window",
+        galleryTitle = "Gallery & Records",
+        gallerySubtitle = "Built-in pictures, my photos and best records",
+        deskSkeletonTitle = "Puzzle desk skeleton ready",
+        deskSkeletonBody = "The two-window shell, warm-paper glass tokens and the bilingual table are in place. The puzzle reducer, board dragging and gallery arrive in later packages.",
+        galleryPlaceholderBody = "This window will gain the built-in CC0 library, system Photo Picker / SAF import and per-picture per-difficulty best records in later packages.",
+        galleryFeatureLibrary = "Built-in library",
+        galleryFeatureLibraryDesc = "Original and CC0 textures and scenes, 14 pictures",
+        galleryFeatureImport = "Import my photos",
+        galleryFeatureImportDesc = "Photo Picker / files / share, stored on-device only",
+        galleryFeatureRecords = "Best records",
+        galleryFeatureRecordsDesc = "Fastest time and fewest moves per picture and grid",
+        skeletonBadge = "Scaffold baseline v0.1.0",
+    )
+
+    /** 按语言取文案银行；未知值回退中文（默认语言）。 */
+    fun forLocale(locale: PuzzleLocale): PuzzleStrings = when (locale) {
+        PuzzleLocale.ZH_CN -> ZH_CN
+        PuzzleLocale.EN_US -> EN_US
+    }
+}

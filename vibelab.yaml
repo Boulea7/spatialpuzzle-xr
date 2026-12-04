@@ -1,0 +1,94 @@
+# =============================================================================
+# 空间拼图 SpatialPuzzle — PICO Vibe Lab / PICO Space Program 提交清单底稿
+# 规则依据：vibelab-starter/tools/vibelab_rules.json（证据基准 2026-12-04）。
+# 自检（仓根）：
+#   python3 -I /Users/ln/Developer/Personal/vibelab-starter/tools/vibelab_check.py .
+# 本文件只描述当前代码中已存在的 WP1 脚手架基线；后续工作包落地后再更新
+# version.notes / review_notes / features 与物料。
+# =============================================================================
+
+app:
+  id: null
+  name: "空间拼图 SpatialPuzzle"
+  slogan: "把照片拼回房间：离线开源的 PICO 空间拼图，双窗骨架与暖纸白玻璃基线已就位。"
+  # 1-1000 字符；Markdown 仅允许 H1-H3、加粗、列表、超链接、代码块。
+  # 首行为 PICO Space Program 参赛前缀（位置提交前按当期赛事表单/FAQ 复核）。
+  description: |
+    【PICO Space Program 参赛作品】
+    空间拼图 SpatialPuzzle 是面向 PICO Space Pro / PICO OS 6 的开源空间拼图（MIT）：把自己的照片或内置原创、CC0 图片切成 3×3、4×4、5×5 网格，在原生 Spatial Compose 面板中拖拽、按格吸附、对位锁定，并规划 MR 房间桌面/墙面散片模式。
+
+    当前 0.1.0 为 WP1 脚手架基线，以下内容已存在并通过构建测试：
+    - Gradle 8.13 / AGP 8.13.2 / Kotlin 2.1.20 + PICO Spatial BOM 6.3.4 离线工程，JDK 21 单测与 assembleDebug 通过；
+    - W1 主拼图桌（MainPlanarWindow 1280×860dp，最小 960×640）与 W2 图库战绩窗（固定 id puzzle_gallery，760×880dp）双窗骨架；
+    - SPEC §5.1 暖纸白液态玻璃令牌（#F7F2E7/#2F6FED/#2E9E6B/#E0A93B 与 #211C16 深色系）、60dp 热区与 16/24dp 间距；
+    - 中英双语字符串银行与资源，界面可切换；原创 Pillow 品牌物料（R1001 三层图标、SDF 掩码、1024 图标、方/宽海报、详情帧）；
+    - Roborazzi 真实 Compose 四帧截图测试，spatial-lint strict、vibelab_check、IP 门禁、零泄漏审计与 CI 三 job。
+
+    面板 Manifest 零 uses-permission、无 INTERNET；无网络/账号/收集，图片仅经系统选择器/SAF 进入应用私有目录。完整玩法在后续工作包交付，本清单只描述已存在的代码。
+
+  # CLI yaml 路线：去重后必须恰好 1 个官方预设键；休闲益智类取 casual_puzzle。
+  tags:
+    - vibelab_server_vibe_app_tag_casual_puzzle
+  category: game
+  icon: store/icon-1024.jpg
+  landscape: store/poster-2560x1440.jpg
+  detail_images:
+    - store/detail-1.jpg
+  videos: []
+
+version:
+  name: "0.1.0"
+  notes: |
+    0.1.0 首个脚手架版本（WP1）：可离线构建的 Gradle/Spatial 工程与 CI 三 job；
+    W1 主拼图桌 + W2 图库战绩窗双窗骨架；暖纸白液态玻璃令牌与中英双语骨架；
+    原创 R1001 三层图标、SDF 掩码与商店品牌帧（tools/make_icon.py 固定几何可复现，
+    产物入库、构建不依赖 Pillow）；Roborazzi 四帧真实 Compose 骨架截图测试；
+    vibelab_check、spatial-lint strict、check-ip-gate、zero-leak-audit、
+    verify-licenses 门禁就位。本版本尚不含可玩拼图对局；纯 Kotlin 状态机与
+    棋盘/图库/MR 界面在后续工作包按 docs/SPEC.md 交付。
+  review_notes: |
+    当前脚手架评审路径（PICO Space Pro 或官方模拟器；手柄/凝视捏合/键盘均可操作
+    PICO 标准按钮）：安装 Debug APK 启动后进入 W1 暖纸白拼图桌骨架，可见原创
+    Canvas 品牌齿片、右上角「图库」主按钮与「English/中文」切换；点「图库」经
+    LocalSpatialNavigator 幂等打开 W2 图库战绩窗（puzzle_gallery，760×880dp），
+    两窗可同屏；切换语言后 W1/W2 文案即时变化。本地验证：
+    JAVA_HOME=$HOME/.local/share/mise/installs/java/temurin-21
+    ANDROID_HOME=$HOME/Library/Android/sdk
+    ./gradlew --offline clean testDebugUnitTest assembleDebug。
+    完整「选图→3×3/4×4/5×5 拼合→锁定→战绩」评审路径随 WP2 起的工作包更新。
+
+build:
+  repo_url: https://github.com/Boulea7/spatialpuzzle-xr
+  repo_visibility: public
+  tech_stack: android_spatial
+  ai_tool: "Claude Code"
+  # 如实填写生产链路：本仓由 Claude Code 多代理工作流按工作包扇出实现，
+  # 子代理模型由运行环境分配；关键状态机评审由主代理执行。
+  ai_model: "Claude Code 多代理工作流（工作包子代理实现，模型由运行环境分配）"
+  # WP1 仅有 Spatial 双窗骨架与 PICO 标准控件，尚无真机验证的交互能力声明；
+  # 校验器要求 features 至少一个合法枚举，脚手架阶段如实取 none；
+  # WP6 键盘/手柄等价路径落地并验证后改为 controller_support。
+  features:
+    - none
+  teammates: []
+
+  # ---- 团队 CI/校验器扩展，官方 CLI 忽略 ----
+  working_dir: "."
+  command: "./gradlew assembleRelease"
+  apk_path: "app/build/outputs/apk/release/app-release-unsigned.apk"
+  abi:
+    - "arm64-v8a"
+  min_sdk: 32
+  compile_sdk: 35
+  target_sdk: 35
+  page_size_kb: 16
+
+spatial:
+  sdk: "com.pico.spatial:bom:6.3.4"
+  icon_spec: "PXRC-Package-R1001"
+  experimental_api: true
+  containers:
+    - id: "MainPlanarWindow"
+      form: "planar"
+    - id: "puzzle_gallery"
+      form: "planar"
