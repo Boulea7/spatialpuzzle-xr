@@ -33,16 +33,24 @@
   （`SkeletonScreenScreenshotTest`，中英 × W1/W2 四帧）；
   Vibe Lab 校验器、spatial-lint、零泄漏审计、IP 门禁、许可证扫描脚本与
   GitHub Actions 三 job（android-tests / spatial-lint / python-tools）。
-- **WP2 领域核心（下一工作包）**：`domain/puzzle/` 纯 Kotlin reducer
-  （`PuzzleEngine` / `PuzzleModels` / `SnapMath` / `PuzzleClock` / `PuzzleTuning`
-  / Intent / Event）与不变量 JVM 测试。
-- 后续：布局/齿边、存储与战绩、图片管线与 14 张内置图、Controller/i18n、
-  W1 对局 UI 与拖拽、W2 图库/设置、音效触觉、MR 房间模式（纯 Kotlin 平面/
-  放置逻辑先测，Stage 真机部分待 Space Pro）、30 分钟 soak 与商店定稿。
+- **WP2 领域核心（已提交）**：`domain/puzzle/` 纯 Kotlin、零 Android import
+  （`PuzzleEngine` reducer + `PuzzleModels` / `PuzzleTuning` / `PuzzleClock` /
+  `SnapMath` / `PuzzleIntent` / `PuzzleEvent`），规则钉死 SPEC §2.3/§2.4：
+  READY 首次 Grab 自动开局、吸附半径 0.42 格（边界 0.42 命中 / 0.43 不命中）、
+  吸附≠正确、对位锁定单调且清空该片撤销条目、仅非锁定位置变化入栈（上限 50）、
+  暂停冻结并取消拖拽、暂停缺口不计活跃时长、COMPLETED 当且仅当 n² 全锁、
+  非法意图返回同一 state 与空事件。JVM 测试 33 个领域用例（含
+  `DomainLayerGuardTest` 隔离守卫；n=3/4/5 目标格通关脚本）+ 3 个双语契约用例，
+  全量 `testDebugUnitTest` 共 40 个用例全绿。
+- 后续（WP3+）：`PuzzleLayout` 种子散片/托盘生成与齿边几何、存储与战绩、
+  图片管线与 14 张内置图、Controller/i18n 完整性、W1 对局 UI 与拖拽接入
+  reducer、W2 图库/设置、音效触觉、MR 房间模式（`SnapMath` 的 BoardFrame
+  平面换算与往返测试已就绪；Stage/SPATIAL_DATA/真实平面 spike 待 Space Pro
+  头显与 vendored tracing 内核）、30 分钟 soak 与商店定稿。
 
 本仓当前是**脚手架 + 领域层**阶段：应用可构建、可在 PICO 模拟器/头显安装启动
-并看到双窗骨架，但完整拼图玩法在后续工作包接入；README 与 `vibelab.yaml`
-只描述已存在的代码与物料。
+并看到双窗骨架；纯 Kotlin 对局规则已由 40 个 JVM 测试锁定，但可玩的拖拽 UI
+在后续工作包接入；README 与 `vibelab.yaml` 只描述已存在的代码与物料。
 
 ## 本地构建（离线矩阵基线）
 
@@ -78,7 +86,8 @@ export ANDROID_HOME="$HOME/Library/Android/sdk"
 node tools/spatial-lint/cli.mjs --strict --ignore tools/spatial-lint/test .
 
 # Vibe Lab 清单/物料/仓库规则（FAIL 必须为 0；WARN 仅 local.properties 等预期项）
-python3 -I /Users/ln/Developer/Personal/vibelab-starter/tools/vibelab_check.py .
+# 上游校验器在 vibelab-starter 仓；仓内也 vendored 了同版 tools/vibelab_check.py
+python3 -I "$HOME/Developer/Personal/vibelab-starter/tools/vibelab_check.py" .
 
 # 仓库自带校验器与其 Python 单测
 python3 -I tools/vibelab_check.py .
@@ -105,10 +114,13 @@ app/src/main/kotlin/io/github/boulea7/spatialpuzzle/
   app/PuzzleWindowIds.kt
   platform/PuzzleActivity.kt  # SpatialLaunchActivity + OnBackInvoked 回调（WP6 接 BackRouter）
   tokens/PuzzleTokens.kt      # SPEC §5.1 色板 / 热区 / 间距 / 窗口尺寸
-  i18n/PuzzleStrings.kt       # 中英双语数据类银行 + forLocale
+  i18n/PuzzleStrings.kt       # 中英双语数据类银行 + forLocale（含 WP2 状态机文案）
+  domain/puzzle/              # 纯 Kotlin 领域核心：模型/调参/时钟/SnapMath/Intent/Event/Engine
   ui/PuzzleDeskSkeleton.kt   # W1 骨架（品牌 Canvas、图库钮、语言切换、占位卡）
   ui/GalleryWindowSkeleton.kt  # W2 骨架（能力占位行）
   ui/BrandMark.kt             # 原创 Canvas 品牌齿片与棋盘预览
+app/src/test/kotlin/.../domain/puzzle/  # Engine 20 不变量 + SnapMath 7 + Clock 5 + 分层守卫
+app/src/test/kotlin/.../i18n/          # 双语逐字契约
 app/src/test/kotlin/.../screenshot/  # Roborazzi 真实 Compose 树截图测试
 tools/                        # vibelab_check、spatial-lint、make_icon、fonts/
 scripts/                      # check-ip-gate / zero-leak-audit / verify-licenses

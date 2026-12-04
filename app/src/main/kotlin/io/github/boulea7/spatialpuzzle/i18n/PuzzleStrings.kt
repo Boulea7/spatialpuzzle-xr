@@ -44,6 +44,24 @@ data class PuzzleStrings(
     val galleryFeatureRecords: String,
     val galleryFeatureRecordsDesc: String,
     val skeletonBadge: String,
+
+    // ---- WP2 领域状态机键（WP6 对局控制条/状态胶囊落地；文案按任务契约钉死） ----
+    val phaseReady: String,
+    val phasePlaying: String,
+    val phasePaused: String,
+    val phaseCompleted: String,
+    val timerLabel: String,
+    val movesLabel: String,
+    /** 参数化进度：`已拼 {locked}/{total}` / `{locked}/{total} placed`。 */
+    val piecesProgress: (locked: Int, total: Int) -> String,
+    val hintButton: String,
+    val undoButton: String,
+    val pauseButton: String,
+    val resumeButton: String,
+    val restartButton: String,
+    val referenceButton: String,
+    val snapLocked: String,
+    val pausedHint: String,
 )
 
 object PuzzleStringsBank {
@@ -67,6 +85,22 @@ object PuzzleStringsBank {
         galleryFeatureRecords = "最佳纪录",
         galleryFeatureRecordsDesc = "按图片与难度记录最快用时与最少步数",
         skeletonBadge = "脚手架基线 v0.1.0",
+
+        phaseReady = "准备开始",
+        phasePlaying = "进行中",
+        phasePaused = "已暂停",
+        phaseCompleted = "拼图完成",
+        timerLabel = "用时",
+        movesLabel = "步数",
+        piecesProgress = { locked, total -> "已拼 $locked/$total" },
+        hintButton = "提示",
+        undoButton = "撤销",
+        pauseButton = "暂停",
+        resumeButton = "继续",
+        restartButton = "重开",
+        referenceButton = "参考图",
+        snapLocked = "拼对了",
+        pausedHint = "计时已暂停，碎片不可拖动",
     )
 
     val EN_US: PuzzleStrings = PuzzleStrings(
@@ -88,6 +122,22 @@ object PuzzleStringsBank {
         galleryFeatureRecords = "Best records",
         galleryFeatureRecordsDesc = "Fastest time and fewest moves per picture and grid",
         skeletonBadge = "Scaffold baseline v0.1.0",
+
+        phaseReady = "Ready",
+        phasePlaying = "Playing",
+        phasePaused = "Paused",
+        phaseCompleted = "Completed",
+        timerLabel = "Time",
+        movesLabel = "Moves",
+        piecesProgress = { locked, total -> "$locked/$total placed" },
+        hintButton = "Hint",
+        undoButton = "Undo",
+        pauseButton = "Pause",
+        resumeButton = "Resume",
+        restartButton = "Restart",
+        referenceButton = "Reference",
+        snapLocked = "Correct",
+        pausedHint = "Timer paused — pieces cannot move",
     )
 
     /** 按语言取文案银行；未知值回退中文（默认语言）。 */
