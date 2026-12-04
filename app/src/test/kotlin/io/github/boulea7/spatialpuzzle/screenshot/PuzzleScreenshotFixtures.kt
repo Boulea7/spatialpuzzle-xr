@@ -11,8 +11,10 @@ import io.github.boulea7.spatialpuzzle.app.PuzzleSettings
 import io.github.boulea7.spatialpuzzle.app.SelectedImage
 import io.github.boulea7.spatialpuzzle.app.TestControllerBundle
 import io.github.boulea7.spatialpuzzle.data.GalleryRepository
+import io.github.boulea7.spatialpuzzle.data.UserImageEntry
 import io.github.boulea7.spatialpuzzle.domain.puzzle.MutableClock
 import io.github.boulea7.spatialpuzzle.domain.puzzle.PuzzleIntent
+import io.github.boulea7.spatialpuzzle.ui.GalleryThumbSource
 import io.github.boulea7.spatialpuzzle.ui.PieceArtSource
 import java.io.File
 import java.util.Random
@@ -98,6 +100,56 @@ object PuzzleScreenshotFixtures {
 
     /** 1200×900 红砖纹理（4:3），供裁剪屏 Fit 映射与 0.72 方框演示。 */
     fun cropBitmap(): Bitmap = renderBrickTexture(width = 1200, height = 900, seed = 20261204)
+
+    /**
+     * W8 图库帧夹具：同一 bricks051 依次通关 3×3 / 4×4 / 5×5，使每张内置卡的
+     * 三档最佳标记与 RecordsView 聚合都有真实数据；再写入两条用户图片索引
+     * （私有占位文件；缩略图由 [FixtureGalleryThumbSource] 确定性生成）。
+     */
+    fun galleryBundle(tempRoot: File, locale: LocaleTag = LocaleTag.ZH_CN): TestControllerBundle {
+        val clock = MutableClock(PuzzleControllerTestFactory.START_MS)
+        val bundle = PuzzleControllerTestFactory.create(
+            tempRoot = tempRoot,
+            clock = clock,
+            settings = PuzzleSettings(locale = locale, onboardingSeen = true, lastGridN = 4),
+            seedSource = io.github.boulea7.spatialpuzzle.app.FixedSeedSource(FIXED_SEED),
+        )
+        val controller = bundle.controller
+        listOf(3, 4, 5).forEach { n ->
+            controller.startNewGame(SelectedImage.Builtin("bricks051"), n = n, seed = FIXED_SEED + n)
+            clock.advance(1_000L)
+            controller.handleIntent(PuzzleIntent.Start)
+            val targets = controller.uiState.value.game!!.pieces.map { it.id to it.target }
+            targets.forEach { (pieceId, cell) ->
+                clock.advance(1_000L)
+                controller.onKeyboardPlace(pieceId, cell)
+            }
+            controller.tick()
+        }
+
+        val titles = if (locale == LocaleTag.ZH_CN) {
+            listOf("我的照片 A", "海边日落")
+        } else {
+            listOf("My Photo A", "Seaside Sunset")
+        }
+        titles.forEachIndexed { index, title ->
+            val id = "user-shot-${index + 1}"
+            val dir = File(bundle.dir, "images/$id").apply { mkdirs() }
+            val privateFile = File(dir, "source.jpg")
+            privateFile.writeBytes(ByteArray(32) { it.toByte() })
+            bundle.galleryIndexStore.upsert(
+                UserImageEntry(
+                    id = id,
+                    title = title,
+                    privatePath = privateFile.absolutePath,
+                    sourceUriDescription = "photo-picker",
+                    importedAtEpochMs = 1_700_000_000_000L + index,
+                ),
+            )
+        }
+        controller.refreshGalleryUser()
+        return bundle
+    }
 
     /** 1024×1024 正方形砖纹（棋盘源图 / 切片）。 */
     fun deskSourceBitmap(): Bitmap = renderBrickTexture(width = 1024, height = 1024, seed = 88213)
@@ -193,5 +245,37 @@ class FixturePieceArtSource(
         sliceN = n
         cachedSlices = slices
         return slices
+    }
+}
+
+/**
+ * 截图专用 [GalleryThumbSource]：按图片 id 哈希生成确定性 512 砖纹位图并缓存，
+ * 不依赖 Robolectric AssetManager 解码时序；与生产
+ * [io.github.boulea7.spatialpuzzle.ui.RepositoryGalleryThumbSource] 同一接缝。
+ */
+class FixtureGalleryThumbSource : GalleryThumbSource {
+
+    private val cache = LinkedHashMap<String, Bitmap>()
+
+    override fun builtinThumb(id: String): Bitmap? =
+        cache.getOrPut("builtin:$id") {
+            PuzzleScreenshotFixtures.renderBrickTexture(
+                width = THUMB_PX,
+                height = THUMB_PX,
+                seed = id.hashCode().toLong() and 0xffffffffL,
+            )
+        }
+
+    override fun userThumb(entry: UserImageEntry): Bitmap? =
+        cache.getOrPut("user:${entry.id}") {
+            PuzzleScreenshotFixtures.renderBrickTexture(
+                width = THUMB_PX,
+                height = THUMB_PX,
+                seed = entry.id.hashCode().toLong() and 0xffffffffL,
+            )
+        }
+
+    private companion object {
+        const val THUMB_PX: Int = 512
     }
 }

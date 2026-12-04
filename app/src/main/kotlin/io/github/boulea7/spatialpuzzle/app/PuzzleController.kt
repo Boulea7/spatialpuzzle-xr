@@ -322,6 +322,36 @@ class PuzzleController(
         publish()
     }
 
+    /** 重新读取用户图片索引（导入完成 / 另一入口写入同一索引文件后刷新 W2）。 */
+    fun refreshGalleryUser() {
+        galleryUser = galleryUserIndexStore.list()
+        publish()
+    }
+
+    /**
+     * 删除一张用户导入图片（W2 图库用户区删除确认后调用）：先删私有副本
+     * （source.jpg 及其 images/<id> 目录，逐文件 delete，不用递归强制删除），
+     * 再从 gallery-user.json 移除条目并发布。若当前对局正使用该图，不强制
+     * 中断对局（棋盘位图已在内存）；下次选图不再出现该条目。
+     */
+    fun deleteUserImage(entry: UserImageEntry): Boolean {
+        val removed = galleryUserIndexStore.remove(entry.id)
+        if (!removed) return false
+        runCatching {
+            val sourceFile = File(entry.privatePath)
+            if (sourceFile.isFile) sourceFile.delete()
+            val imageDir = sourceFile.parentFile
+            if (imageDir != null && imageDir.isDirectory &&
+                imageDir.name == entry.id && imageDir.listFiles()?.isEmpty() == true
+            ) {
+                imageDir.delete()
+            }
+        }
+        galleryUser = galleryUserIndexStore.list()
+        publish()
+        return true
+    }
+
     fun setOverlay(overlay: BackOverlay) {
         this.overlay = overlay
         publish()

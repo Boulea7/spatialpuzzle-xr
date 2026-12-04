@@ -30,6 +30,9 @@ data class PuzzleStrings(
     /** 语言切换按钮上显示的「目标语言」名称（中文界面显示 English，反之显示 中文）。 */
     val languageToggleLabel: String,
     val languageToggleA11y: String,
+    /** 设置内语言分段的两个母语名称（两语银行取值相同）。 */
+    val languageNameZh: String,
+    val languageNameEn: String,
     /** W1 打开 W2 图库战绩窗的主按钮。 */
     val galleryButton: String,
     val galleryButtonA11y: String,
@@ -119,6 +122,8 @@ data class PuzzleStrings(
     val pickerUnavailable: String,
     val importing: String,
     val importDone: String,
+    /** 图库内「从分享导入」入口的操作指引（分享 Intent 由系统分享菜单进入本应用）。 */
+    val importShareHint: String,
 
     // ---- WP6 难度分段 ----
     val difficultySection: String,
@@ -220,8 +225,12 @@ data class PuzzleStrings(
     val galleryChooseDifficulty: String,
     val galleryBestByGrid: String,
     val galleryNoBest: String,
+    /** 图库卡片上每难度最佳标记：参数为 (n, mm:ss 文本, 最少步数)，如「4×4 04:12 · 21 步」。 */
+    val galleryBestMark: (n: Int, timeText: String, moves: Int) -> String,
     val galleryDeleteUser: String,
     val galleryDeleteConfirm: String,
+    /** 用户图片删除成功后的 Toast。 */
+    val galleryDeleteDone: String,
     val galleryRecordsSection: String,
 
     // ---- WP7 设置 Subwindow 全部小节 ----
@@ -310,6 +319,8 @@ object PuzzleStringsBank {
         tagline = "把照片拼回房间",
         languageToggleLabel = "English",
         languageToggleA11y = "切换到 English",
+        languageNameZh = "中文",
+        languageNameEn = "English",
         galleryButton = "图库",
         galleryButtonA11y = "打开图库与战绩窗口",
         galleryTitle = "图库与战绩",
@@ -382,6 +393,7 @@ object PuzzleStringsBank {
         pickerUnavailable = "系统选择器未能打开，可从相册分享一张图片",
         importing = "正在导入图片…",
         importDone = "图片已加入图库",
+        importShareHint = "在系统相册或文件中打开图片，点「分享」并选择空间拼图",
 
         difficultySection = "难度",
         difficultyEasy = "轻松 · 3×3",
@@ -465,8 +477,10 @@ object PuzzleStringsBank {
         galleryChooseDifficulty = "选择难度",
         galleryBestByGrid = "各难度最佳",
         galleryNoBest = "暂无纪录",
+        galleryBestMark = { n, timeText, moves -> "$n×$n  $timeText · $moves 步" },
         galleryDeleteUser = "删除这张图",
         galleryDeleteConfirm = "从图库删除这张导入图？应用内私有副本将被删除。",
+        galleryDeleteDone = "已删除这张图片",
         galleryRecordsSection = "战绩",
 
         settingsTitle = "设置",
@@ -476,7 +490,7 @@ object PuzzleStringsBank {
         settingsSectionGameplay = "拼图",
         settingsSectionData = "数据",
         settingsSectionAbout = "关于",
-        settingsThemeLight = "浅色液态玻璃",
+        settingsThemeLight = "浅色",
         settingsThemeDark = "深色",
         settingsThemeHighContrast = "高对比",
         settingsTextScale = "文字大小",
@@ -531,6 +545,8 @@ object PuzzleStringsBank {
         tagline = "Piece your photos back into the room",
         languageToggleLabel = "中文",
         languageToggleA11y = "Switch to 中文",
+        languageNameZh = "中文",
+        languageNameEn = "English",
         galleryButton = "Gallery",
         galleryButtonA11y = "Open the gallery and records window",
         galleryTitle = "Gallery & Records",
@@ -603,6 +619,7 @@ object PuzzleStringsBank {
         pickerUnavailable = "The system picker could not open; you can share an image from your gallery",
         importing = "Importing image…",
         importDone = "Image added to gallery",
+        importShareHint = "Open a photo in your gallery or files, tap Share, then choose Spatial Puzzle",
 
         difficultySection = "Grid size",
         difficultyEasy = "Easy · 3×3",
@@ -686,8 +703,10 @@ object PuzzleStringsBank {
         galleryChooseDifficulty = "Choose grid",
         galleryBestByGrid = "Best by grid",
         galleryNoBest = "No records yet",
+        galleryBestMark = { n, timeText, moves -> "$n×$n  $timeText · $moves moves" },
         galleryDeleteUser = "Remove this picture",
         galleryDeleteConfirm = "Remove this imported picture from the gallery? Its private copy will be deleted.",
+        galleryDeleteDone = "Picture removed",
         galleryRecordsSection = "Records",
 
         settingsTitle = "Settings",
@@ -697,7 +716,7 @@ object PuzzleStringsBank {
         settingsSectionGameplay = "Puzzle",
         settingsSectionData = "Data",
         settingsSectionAbout = "About",
-        settingsThemeLight = "Light liquid glass",
+        settingsThemeLight = "Light",
         settingsThemeDark = "Dark",
         settingsThemeHighContrast = "High contrast",
         settingsTextScale = "Text size",

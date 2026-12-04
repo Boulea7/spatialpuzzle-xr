@@ -136,6 +136,108 @@ class SemanticsWiringGateTest {
             crop.contains("toSourcePixels(") && crop.contains("clampCrop("))
     }
 
+    @Test
+    fun wp8GallerySettingsCapsuleOnboardingWiringContractsArePresent() {
+        val galleryWindow = uiFile("GalleryWindow.kt").readText()
+        val galleryGrid = uiFile("GalleryGrid.kt").readText()
+        val settings = uiFile("SettingsSubwindow.kt").readText()
+        val legal = uiFile("LegalScreen.kt").readText()
+        val capsule = uiFile("StatusCapsule.kt").readText()
+        val onboarding = uiFile("OnboardingOverlay.kt").readText()
+        val records = uiFile("RecordsView.kt").readText()
+        val states = uiFile("States.kt").readText()
+        val desk = uiFile("PuzzleDesk.kt").readText()
+
+        // 新文件齐备。
+        listOf(
+            "GalleryWindow.kt", "GalleryGrid.kt", "GallerySelectionController.kt",
+            "SettingsSubwindow.kt", "LegalScreen.kt", "StatusCapsule.kt",
+            "OnboardingOverlay.kt", "RecordsView.kt", "States.kt",
+        ).forEach { name ->
+            assertTrue("WP8 ui file must exist: $name", uiFile(name).isFile)
+        }
+
+        // 图库窗：真实内容入口、返回优先级、选择器桥、错误横幅与确认卡。
+        assertTrue("GalleryWindow must expose GalleryWindowContent",
+            galleryWindow.contains("fun GalleryWindowContent("))
+        assertTrue("GalleryWindow must register BackHandler", galleryWindow.contains("BackHandler {"))
+        assertTrue("GalleryWindow must wire PuzzlePickerBridge consumers",
+            galleryWindow.contains("pickerBridge") && galleryWindow.contains("onPhotoPicked"))
+        assertTrue("GalleryWindow must render ErrorBanner for import failures",
+            galleryWindow.contains("ErrorBanner("))
+        assertTrue("GalleryWindow must use NewGameConfirmDialog",
+            galleryWindow.contains("NewGameConfirmDialog("))
+        assertTrue("GalleryWindow must use ConfirmActionDialog for delete",
+            galleryWindow.contains("ConfirmActionDialog("))
+        assertTrue("GalleryGrid must use LazyVerticalGrid",
+            galleryGrid.contains("LazyVerticalGrid("))
+        assertTrue("GalleryGrid must depend on GalleryThumbSource seam",
+            galleryGrid.contains("interface GalleryThumbSource") &&
+                galleryGrid.contains("class RepositoryGalleryThumbSource"))
+        assertTrue("GalleryGrid card must use Role.Button clickable",
+            galleryGrid.contains("clickable(role = Role.Button"))
+
+        // 设置：开关暴露 stateDescription + Role.Switch；音量滑块带 a11y 标签；
+        // 分段控件与清除数据危险钮、Legal 入口齐全。
+        assertTrue("Settings switch must declare Role.Switch",
+            settings.contains("role = Role.Switch"))
+        assertTrue("Settings switch must expose stateDescription (on/off)",
+            settings.contains("stateDescription = if (checked) stateOn else stateOff"))
+        assertTrue("Volume PuzzleSlider must carry settingsVolume contentDescription",
+            settings.contains("contentDescription = strings.settingsVolume"))
+        assertTrue("Settings must host language/theme/text/edge/opacity segments",
+            settings.contains("ChoiceSegmented(") &&
+                settings.contains("strings.languageNameZh") &&
+                settings.contains("PuzzleSettings.GHOST_OPACITY_STEPS"))
+        assertTrue("Settings clear-data must use danger DialogButton + confirm dialog",
+            settings.contains("danger = true") &&
+                settings.contains("ConfirmActionDialog(") &&
+                settings.contains("controller.requestClearAllData()"))
+        assertTrue("Settings must host Spatial Subwindow Right",
+            settings.contains("Subwindow(") &&
+                settings.contains("SubwindowPlacement.Right") &&
+                settings.contains("Modifier.width(PuzzleTokens.SettingsSubwindowWidth)"))
+        assertTrue("LegalScreen must read bundled assets, not WebView",
+            legal.contains("assets.open(doc.assetPath)") &&
+                !legal.contains("android.webkit.WebView") && !legal.contains("WebView("))
+        assertTrue("Legal docs must cover privacy/license/credits/third_party",
+            legal.contains("legal/privacy.md") && legal.contains("legal/mit.txt") &&
+                legal.contains("legal/credits.md") && legal.contains("legal/third_party.md"))
+
+        // 胶囊纯内容与文本契约。
+        assertTrue("StatusCapsule must expose StatusCapsuleContent",
+            capsule.contains("fun StatusCapsuleContent("))
+        assertTrue("Capsule text must include n/N and mm:ss",
+            capsule.contains("fun capsuleText(") && capsule.contains("formatMmSs("))
+
+        // 引导三步与完成回调。
+        assertTrue("Onboarding must have three steps",
+            onboarding.contains("STEP_COUNT: Int = 3") &&
+                onboarding.contains("strings.onboardingTitle1") &&
+                onboarding.contains("strings.onboardingTitle3"))
+        assertTrue("Onboarding finish must call onFinish",
+            onboarding.contains("onFinish()"))
+
+        // 战绩与空错态。
+        assertTrue("RecordsView must render best + recent",
+            records.contains("RecordsView(") && records.contains("snapshot.best") &&
+                records.contains("snapshot.recent"))
+        assertTrue("States must provide EmptyState and ErrorBanner",
+            states.contains("fun EmptyState(") && states.contains("fun ErrorBanner("))
+
+        // PuzzleDesk 总装 WP8 组件且保留 spatialChrome 测试接缝。
+        assertTrue("PuzzleDesk must have spatialChrome seam",
+            desk.contains("spatialChrome: Boolean = true"))
+        assertTrue("PuzzleDesk must host OnboardingOverlay",
+            desk.contains("OnboardingOverlay("))
+        assertTrue("PuzzleDesk must host SettingsSubwindow",
+            desk.contains("SettingsSubwindow("))
+        assertTrue("PuzzleDesk must host Augment capsule",
+            desk.contains("Augment(") && desk.contains("StatusCapsuleContent(state = s)"))
+        assertTrue("PuzzleDesk must register BackHandler under spatialChrome",
+            desk.contains("if (spatialChrome)") && desk.contains("BackHandler {"))
+    }
+
     private fun extractBalancedParens(source: String, openIdx: Int): Match? {
         if (openIdx < 0 || source[openIdx] != '(') return null
         var depth = 0

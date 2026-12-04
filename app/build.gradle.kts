@@ -89,6 +89,8 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.appcompat)
+    // WP8: Compose BackHandler (overlay-priority back in gallery/settings/onboarding).
+    implementation(libs.androidx.activity.compose)
     // EXIF orientation for the Photo Picker / SAF image pipeline (WP4). 1.3.6 is
     // the version present in the offline Gradle cache; 1.3.7 is verified online
     // before the WP4 package if needed (SPEC §8.2).

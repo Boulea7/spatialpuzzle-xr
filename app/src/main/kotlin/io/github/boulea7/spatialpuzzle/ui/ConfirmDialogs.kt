@@ -124,6 +124,57 @@ fun NewGameConfirmDialog(
     }
 }
 
+/**
+ * 通用确认卡（WP8）：删除用户图片 / 清除全部数据等危险操作共用。
+ * [danger]=true 时确认钮走暖砖红实底 + TRASH 图形；取消与确认均为 ≥60dp 热区。
+ */
+@Composable
+fun ConfirmActionDialog(
+    title: String,
+    body: String,
+    cancelLabel: String,
+    confirmLabel: String,
+    onCancel: () -> Unit,
+    onConfirm: () -> Unit,
+    danger: Boolean = false,
+) {
+    DialogScrim(onDismiss = onCancel) {
+        DialogCard {
+            Text(
+                text = title,
+                fontSize = PuzzleTokens.TextTitleSize,
+                fontWeight = FontWeight.SemiBold,
+                color = LocalPuzzleColors.current.ink,
+            )
+            Text(
+                text = body,
+                fontSize = PuzzleTokens.TextBodySize,
+                fontWeight = FontWeight.Normal,
+                color = LocalPuzzleColors.current.inkSoft,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(PuzzleTokens.GapMin),
+            ) {
+                DialogButton(
+                    label = cancelLabel,
+                    onClick = onCancel,
+                    modifier = Modifier.weight(1f),
+                    primary = false,
+                )
+                DialogButton(
+                    label = confirmLabel,
+                    onClick = onConfirm,
+                    modifier = Modifier.weight(1f),
+                    primary = !danger,
+                    danger = danger,
+                    glyph = if (danger) PuzzleGlyph.TRASH else null,
+                )
+            }
+        }
+    }
+}
+
 /** 暂停覆盖层：暖半透明压暗 + 玻璃卡 + 继续按钮（计时冻结、碎片不可拖）。 */
 @Composable
 fun PauseOverlay(strings: PuzzleStrings, onResume: () -> Unit) {
@@ -225,20 +276,25 @@ private fun DialogCard(
     )
 }
 
-/** 对话框统一按钮：≥60dp 高、圆角玻璃 / 主色实底、Role.Button + 语义标签。 */
+/** 对话框统一按钮：≥60dp 高、圆角玻璃 / 主色实底 / 危险砖红实底、Role.Button + 语义标签。 */
 @Composable
 fun DialogButton(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     primary: Boolean = false,
+    danger: Boolean = false,
     glyph: PuzzleGlyph? = null,
     contentDescription: String = label,
 ) {
     val colors = LocalPuzzleColors.current
     val shape = RoundedCornerShape(PuzzleTokens.RadiusControl)
-    val container = if (primary) colors.primary else colors.glassSurface
-    val contentColor = if (primary) PuzzleTokens.Paper else colors.ink
+    val container = when {
+        danger -> colors.danger
+        primary -> colors.primary
+        else -> colors.glassSurface
+    }
+    val contentColor = if (primary || danger) PuzzleTokens.Paper else colors.ink
     Row(
         modifier = modifier
             .height(PuzzleTokens.HitTargetMin)

@@ -1,7 +1,7 @@
 package io.github.boulea7.spatialpuzzle.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,12 +21,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.pico.spatial.ui.design.Text
+import com.pico.spatial.ui.foundation.geometry.DpOffset3D
+import com.pico.spatial.ui.foundation.geometry.NormalizedPoint3D
+import com.pico.spatial.ui.foundation.window.Augment
+import com.pico.spatial.ui.foundation.window.AugmentContentAlignment
+import com.pico.spatial.ui.platform.ViewPoint
 import io.github.boulea7.spatialpuzzle.app.BackOverlay
 import io.github.boulea7.spatialpuzzle.app.LocaleTag
 import io.github.boulea7.spatialpuzzle.app.PuzzleController
@@ -44,15 +48,18 @@ import kotlin.math.abs
 private enum class ConfirmKind { RESTART, NEW_GAME }
 
 /**
- * W1 对局台（WP7 总装）：收集进程级 [PuzzleController] 唯一 StateFlow，
- * 套 [PuzzleTheme]（三主题 + 字号 + 减动效），把 [PuzzleSurface] 棋盘、
- * [TopBar]、[ControlBar] 以全窗坐标叠放（[DeskLayout] 内部预留铬件带，
- * 与这里的对齐边距一致），并挂载 S0 首启提示条、空对局卡、重开/新局确认、
- * 暂停层、完成卡、Toast 与 WP8 将填充的设置槽位。
+ * W1 对局台（WP7 总装 / WP8 接入真实设置 Subwindow、三步引导与状态胶囊）：
+ * 收集进程级 [PuzzleController] 唯一 StateFlow，套 [PuzzleTheme]（三主题 +
+ * 字号 + 减动效），把 [PuzzleSurface] 棋盘、[TopBar]、[ControlBar] 以全窗坐标
+ * 叠放（[DeskLayout] 内部预留铬件带，与这里的对齐边距一致），并挂载三步
+ * [OnboardingOverlay]、空对局卡、重开/新局确认、暂停层、完成卡、Toast、
+ * 右侧 [SettingsSubwindow] 与底部 Augment [StatusCapsuleContent]。
  *
  * 导航回调 [onOpenGallery]/[onOpenSettings] 由 app 层注入
  * （生产接 LocalSpatialNavigator；截图测试传空实现）。
  * [screenshotSettled] 是 Roborazzi 确定性接缝：冻结有限动画脉冲/淡入。
+ * [spatialChrome]=false 时不组合任何 Spatial 宿主 API（Augment/Subwindow）
+ * 与 activity BackHandler，供 Robolectric 直接渲染对局台。
  */
 @Composable
 fun PuzzleDesk(
@@ -61,6 +68,7 @@ fun PuzzleDesk(
     onOpenGallery: () -> Unit,
     onOpenSettings: () -> Unit,
     screenshotSettled: Boolean = false,
+    spatialChrome: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val state by controller.uiState.collectAsState()
@@ -71,6 +79,7 @@ fun PuzzleDesk(
             onOpenGallery = onOpenGallery,
             onOpenSettings = onOpenSettings,
             screenshotSettled = screenshotSettled,
+            spatialChrome = spatialChrome,
             modifier = modifier,
         )
     }
@@ -83,6 +92,7 @@ private fun PuzzleDeskContent(
     onOpenGallery: () -> Unit,
     onOpenSettings: () -> Unit,
     screenshotSettled: Boolean,
+    spatialChrome: Boolean,
     modifier: Modifier,
 ) {
     // 订阅控制器唯一 StateFlow；外层 PuzzleDesk 也 collect 以在语言/主题
@@ -94,6 +104,9 @@ private fun PuzzleDeskContent(
 
     var confirmKind by remember { mutableStateOf<ConfirmKind?>(null) }
     var pendingDifficulty by remember { mutableStateOf<Int?>(null) }
+
+    // Spatial 铬件跟随视点（与 wordspace/focusspace 已验证用法一致）。
+    val followPoints = remember { setOf(ViewPoint.Front, ViewPoint.Left) }
 
     // 系统返回（PuzzleActivity OnBackInvokedCallback → controller.handleBack）
     // 把 CONFIRM/SETTINGS/COMPLETE 层清掉时，同步关闭本地弹窗状态。
@@ -205,6 +218,23 @@ private fun PuzzleDeskContent(
         onKeyAction = { action, _ -> handleBoardAction(action) },
     )
 
+    // 系统返回 / 手柄 B / 手势的 Compose 优先级拦截（WP8）：本地确认卡 →
+    // 设置 Subwindow → 首启引导 → 完成卡 → 暂停 → 控制器全局路由
+    // （图库窗关闭 / Activity finish 由 PuzzleController.handleBack 处理）。
+    // 放在根 Box 之前注册，使设置内 Legal/清除确认的内层 BackHandler 优先。
+    if (spatialChrome) {
+        BackHandler {
+            when {
+                confirmKind != null -> closeConfirm()
+                s.overlay == BackOverlay.SETTINGS -> controller.setOverlay(BackOverlay.NONE)
+                !s.onboardingSeen -> controller.markOnboardingSeen()
+                s.completion != null -> controller.dismissCompletion()
+                s.game?.phase == Phase.PAUSED -> controller.resumeGame()
+                else -> controller.handleBack()
+            }
+        }
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -245,17 +275,12 @@ private fun PuzzleDeskContent(
                 .padding(horizontal = PuzzleTokens.WindowPadding, vertical = PuzzleTokens.CardPadding),
         )
 
-        // S0 首启一行可关闭提示条（WP8 由三步 OnboardingOverlay 替换）。
-        if (!s.onboardingSeen && s.completion == null && confirmKind == null &&
-            s.overlay != BackOverlay.SETTINGS
-        ) {
-            S0OnboardingBar(
-                text = strings.onboardingHint,
-                closeDescription = strings.a11yClose,
-                onClose = { controller.markOnboardingSeen() },
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = S0_BAR_TOP_DP.dp),
+        // WP8 三步引导覆盖层（拖拽吸附 / 对位锁定 / 双窗与快捷键）；
+        // 跳过或完成都写 onboardingSeen，之后不再出现。
+        if (!s.onboardingSeen && confirmKind == null) {
+            OnboardingOverlay(
+                strings = strings,
+                onFinish = { controller.markOnboardingSeen() },
             )
         }
 
@@ -287,15 +312,29 @@ private fun PuzzleDeskContent(
                 modifier = Modifier.align(Alignment.Center),
             )        }
 
-        // WP7 设置槽位（空壳）：WP8 替换为 PuzzleDesk 内右侧 360dp Subwindow
-        // （SettingsSubwindow + LegalScreen）。
-        if (s.overlay == BackOverlay.SETTINGS) {
-            SettingsSlotPlaceholder(
-                title = strings.settingsTitle,
-                closeLabel = strings.settingsClose,
-                closeDescription = strings.a11yClose,
+        // WP8 右侧 360dp 设置 Subwindow（语言/主题/字号/反馈/拼图/关于/清数据）。
+        // 截图测试 spatialChrome=false 时不组合 Spatial 宿主。
+        if (s.overlay == BackOverlay.SETTINGS && spatialChrome) {
+            SettingsSubwindow(
+                controller = controller,
                 onClose = { controller.setOverlay(BackOverlay.NONE) },
+                followPoints = followPoints,
             )
+        }
+
+        // 底部浮动状态胶囊（难度 · mm:ss · n/N · 暂停图标）；纯内容在
+        // StatusCapsuleContent，由原生 Augment 装饰器托管（仿 wordspace）。
+        if (spatialChrome) {
+            Augment(
+                anchor = NormalizedPoint3D.Bottom,
+                alignment = AugmentContentAlignment.TopCenter,
+                offset = DpOffset3D(x = 0.dp, y = (-24).dp, z = 24.dp),
+                followViewpoints = followPoints,
+                cornerRadius = PuzzleTokens.RadiusPill,
+                enableMaterialBackground = true,
+            ) {
+                StatusCapsuleContent(state = s)
+            }
         }
 
         // 模态层（后声明者在上）。
@@ -351,43 +390,6 @@ private fun PuzzleDeskContent(
     }
 }
 
-/** S0 首启一行提示条：玻璃胶囊 + 信息图标 + 文案 + 60dp 关闭钮。 */
-@Composable
-private fun S0OnboardingBar(
-    text: String,
-    closeDescription: String,
-    onClose: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = LocalPuzzleColors.current
-    Row(
-        modifier = modifier
-            .widthIn(max = S0_BAR_MAX_WIDTH_DP.dp)
-            .clip(RoundedCornerShape(PuzzleTokens.RadiusPill))
-            .background(colors.glassSurface)
-            .border(1.dp, colors.glassBorder, RoundedCornerShape(PuzzleTokens.RadiusPill))
-            .padding(start = PuzzleTokens.CardPadding, end = 8.dp, top = 4.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(PuzzleTokens.GapMin),
-    ) {
-        PuzzleIcon(glyph = PuzzleGlyph.INFO, tint = colors.primary, modifier = Modifier.size(22.dp))
-        Text(
-            text = text,
-            fontSize = PuzzleTokens.TextMetaSize,
-            fontWeight = FontWeight.Medium,
-            color = colors.ink,
-            modifier = Modifier.weight(1f),
-        )
-        PuzzleIconButton(
-            glyph = PuzzleGlyph.CLOSE,
-            contentDescription = closeDescription,
-            onClick = onClose,
-            background = androidx.compose.ui.graphics.Color.Transparent,
-            showBorder = false,
-        )
-    }
-}
-
 /** 无对局空态：品牌齿片 + 标题/说明 + 打开图库主钮。 */
 @Composable
 private fun EmptyDeskCard(
@@ -431,52 +433,3 @@ private fun EmptyDeskCard(
         )
     }
 }
-
-/** WP7 设置槽位空壳：标题 + 图标 + 关闭；WP8 替换为完整 SettingsSubwindow。 */
-@Composable
-private fun SettingsSlotPlaceholder(
-    title: String,
-    closeLabel: String,
-    closeDescription: String,
-    onClose: () -> Unit,
-) {
-    val colors = LocalPuzzleColors.current
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(colors.ink.copy(alpha = SCRIM_ALPHA))
-            .padding(PuzzleTokens.WindowPadding),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            modifier = Modifier
-                .widthIn(max = 420.dp)
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(PuzzleTokens.RadiusWindow))
-                .background(colors.glassSurface)
-                .border(1.dp, colors.glassBorder, RoundedCornerShape(PuzzleTokens.RadiusWindow))
-                .padding(PuzzleTokens.WindowPadding),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(PuzzleTokens.GapMin),
-        ) {
-            PuzzleIcon(glyph = PuzzleGlyph.SETTINGS, tint = colors.primary, modifier = Modifier.size(56.dp))
-            Text(
-                text = title,
-                fontSize = PuzzleTokens.TextTitleSize,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.ink,
-            )
-            DialogButton(
-                label = closeLabel,
-                glyph = PuzzleGlyph.CLOSE,
-                onClick = onClose,
-                modifier = Modifier.fillMaxWidth(),
-                primary = true,
-            )
-        }
-    }
-}
-
-private const val S0_BAR_TOP_DP: Int = 88
-private const val S0_BAR_MAX_WIDTH_DP: Int = 760
-private const val SCRIM_ALPHA: Float = 0.38f

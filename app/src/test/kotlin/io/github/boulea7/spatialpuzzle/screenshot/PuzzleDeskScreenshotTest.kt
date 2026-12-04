@@ -60,6 +60,7 @@ class PuzzleDeskScreenshotTest {
                 onOpenGallery = {},
                 onOpenSettings = {},
                 screenshotSettled = true,
+                spatialChrome = false,
             )
         }
     }
@@ -84,6 +85,7 @@ class PuzzleDeskScreenshotTest {
                 onOpenGallery = {},
                 onOpenSettings = {},
                 screenshotSettled = true,
+                spatialChrome = false,
             )
         }
     }
@@ -103,6 +105,7 @@ class PuzzleDeskScreenshotTest {
                 onOpenGallery = {},
                 onOpenSettings = {},
                 screenshotSettled = true,
+                spatialChrome = false,
             )
         }
     }

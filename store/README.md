@@ -1,15 +1,33 @@
 # store/ — SpatialPuzzle 商店与 R1001 物料
 
-本目录物料全部由 `tools/make_icon.py`（Pillow，原创几何 + 随仓 Noto Sans SC OFL
-字体）生成，可复现；产物入库后 Android 构建与 Vibe Lab 校验不依赖 Pillow。
+本目录图标/方海报由 `tools/make_icon.py`（Pillow，原创几何 + 随仓 Noto Sans SC OFL
+字体）生成；宽海报与详情图由 `tools/make_store_assets.py` 把 Roborazzi 真实 Compose
+截图合成（`uv run --with pillow python tools/make_store_assets.py`）。产物入库后
+Android 构建与 Vibe Lab 校验不依赖 Pillow。
 
-| 文件 | 规格 | 用途 |
+| 文件 | 规格 | 用途 / 真实帧来源 |
 | --- | --- | --- |
-| `icon-1024.jpg` | 1024×1024 JPG ≤4 MiB | Vibe Lab / 商店图标 |
-| `square-poster-1024.jpg` | 1024×1024 JPG ≤5 MiB | PICO Space Program 方海报 |
-| `poster-2560x1440.jpg` | 2560×1440 JPG ≤5 MiB | 宽海报（标题「把照片拼回房间」） |
-| `detail-1.jpg` | 2560×1440 JPG ≤5 MiB | WP1 原创品牌帧；WP8 起替换为真实 Compose/真机截图合成 |
-| `screens/real-*.png` | Roborazzi 渲染 | `:app:recordStoreScreens` 产出的真实 Compose 骨架截图（W1/W2 × 中英） |
+| `icon-1024.jpg` | 1024×1024 JPG ≤4 MiB | Vibe Lab / 商店图标（`tools/make_icon.py`） |
+| `square-poster-1024.jpg` | 1024×1024 JPG ≤5 MiB | PICO Space Program 方海报（`tools/make_icon.py`） |
+| `poster-2560x1440.jpg` | 2560×1440 JPG ≤5 MiB | 宽海报：标题「把照片拼回房间」+ `screens/real-desk-zh.png` 真实对局台 |
+| `detail-1.jpg` | 2560×1440 JPG ≤5 MiB | W1 对局台特性帧，合成自 `screens/real-desk-zh.png` |
+| `detail-2.jpg` | 2560×1440 JPG ≤5 MiB | W2 图库战绩窗特性帧，合成自 `screens/real-gallery-zh.png` |
+| `detail-3.jpg` | 2560×1440 JPG ≤5 MiB | 设置 Subwindow / 双语 / 无障碍帧，合成自 `screens/real-settings-zh.png` |
+| `screens/real-desk-zh.png` | 2560×1720 | W1 对局台中文（1280×860dp @xhdpi） |
+| `screens/real-desk-en.png` | 2560×1720 | W1 对局台英文 |
+| `screens/real-complete-zh.png` | 2560×1720 | W1 完成卡（通关结算 / 新纪录 / 保存） |
+| `screens/real-crop-zh.png` | 2560×1720 | W1 裁剪屏 |
+| `screens/real-gallery-zh.png` | 1520×1760 | W2 图库战绩窗中文（760×880dp @xhdpi） |
+| `screens/real-gallery-en.png` | 1520×1760 | W2 图库战绩窗英文 |
+| `screens/real-settings-zh.png` | 720×1720 | 设置 Subwindow 中文（360dp @xhdpi） |
+| `screens/real-onboarding-zh.png` | 2560×1720 | 三步引导第 1 步 |
+| `screens/real-capsule-zh.png` | 840×280 | 底部 Augment 状态胶囊（420×140dp @xhdpi） |
+| `screens/real-*-skeleton-*.png`、`real-theme-glass-*.png` | 各自 IHDR | WP1/WP6 骨架与主题帧（历史证据，仍由截图测试产出） |
+
+截图由 `:app:recordPuzzleScreens`（WP7/WP8 对局/图库/设置/引导/胶囊）与
+`:app:recordStoreScreens`（WP1 骨架 / WP6 主题）写入本目录；普通
+`testDebugUnitTest` 写到 `app/build/store-screens`，不碰 tracked 帧。
+`vibelab.yaml` 的 `app.detail_images` 列 `detail-1..3.jpg` 三张 2560×1440。
 
 R1001 三层图标与 SDF 掩码在 `app/src/main/res/drawable/icon_3d_layer_{0,1,2}.png`
 与 `icon_3d_sdf_{0,1,2}.png`，启动器图标在

@@ -16,6 +16,7 @@ import io.github.boulea7.spatialpuzzle.app.PuzzleController
 import io.github.boulea7.spatialpuzzle.data.GalleryUserIndexStore
 import io.github.boulea7.spatialpuzzle.data.ImportOutcome
 import io.github.boulea7.spatialpuzzle.data.ImportService
+import io.github.boulea7.spatialpuzzle.data.UserImageEntry
 import io.github.boulea7.spatialpuzzle.i18n.PuzzleStringsBank
 import com.pico.spatial.ui.platform.stub.SpatialLaunchActivity
 import java.io.File
@@ -101,32 +102,29 @@ class PuzzleActivity : SpatialLaunchActivity() {
     }
 
     /** Photo Picker（Android 13+ 系统选择器；低版本由 AndroidX 回退），无需权限。 */
-    fun launchPhotoPicker() {
-        try {
-            photoPickerLauncher.launch(
-                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-            )
-        } catch (_: Throwable) {
-            showToast(strings().pickerUnavailable)
-        }
+    fun launchPhotoPicker(): Boolean = try {
+        photoPickerLauncher.launch(
+            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+        )
+        true
+    } catch (_: Throwable) {
+        false
     }
 
     /** SAF 文件选择（image MIME 通配；可访问 U 盘/文档提供方）。 */
-    fun launchDocumentPicker() {
-        try {
-            documentPickerLauncher.launch(arrayOf("image/*"))
-        } catch (_: Throwable) {
-            showToast(strings().pickerUnavailable)
-        }
+    fun launchDocumentPicker(): Boolean = try {
+        documentPickerLauncher.launch(arrayOf("image/*"))
+        true
+    } catch (_: Throwable) {
+        false
     }
 
     /** SAF 目录树选择（GazeDrop 收件箱 Downloads/GazeDrop）。 */
-    fun launchGazeDropTree() {
-        try {
-            treePickerLauncher.launch(null)
-        } catch (_: Throwable) {
-            showToast(strings().pickerUnavailable)
-        }
+    fun launchGazeDropTree(): Boolean = try {
+        treePickerLauncher.launch(null)
+        true
+    } catch (_: Throwable) {
+        false
     }
 
     // ------------------------------------------------------------- share/import
@@ -163,6 +161,49 @@ class PuzzleActivity : SpatialLaunchActivity() {
         }
     }
 
+    /**
+     * W2 图库窗经 [PuzzlePickerBridge] 发起的导入：不弹 Activity Toast，
+     * 把 [ImportOutcome] 回投给 Compose（图库窗据此显示成功 Toast 或
+     * image_unreadable / gazedrop_empty 错误横幅 + 重试）。回调切回主线程。
+     */
+    fun importPickedForGallery(
+        uri: Uri,
+        sourceDescription: String,
+        onOutcome: (ImportOutcome) -> Unit,
+    ) {
+        importService.importUriAsync(uri, sourceDescription) { outcome ->
+            runOnUiThread { onOutcome(outcome) }
+        }
+    }
+
+    /**
+     * W2 图库窗 GazeDrop 目录树结果：在后台线程列出树内图片行并逐张导入
+     * （[ImportService.importGazeDropRow] 走同一管线与索引），全部完成后回主线程。
+     * 空树 → [GazeTreeGalleryOutcome.Empty]（UI 显示 gazedrop_empty 横幅）；
+     * 有行但全部解码失败 → [GazeTreeGalleryOutcome.Failed]。
+     */
+    fun importGazeDropTreeForGallery(
+        treeUri: Uri,
+        onOutcome: (GazeTreeGalleryOutcome) -> Unit,
+    ) {
+        Thread({
+            val rows = runCatching { importService.gazeDropImageRows(treeUri) }.getOrDefault(emptyList())
+            val outcome: GazeTreeGalleryOutcome = when {
+                rows.isEmpty() -> GazeTreeGalleryOutcome.Empty
+                else -> {
+                    val entries = rows.mapNotNull { row ->
+                        when (val result = importService.importGazeDropRow(row)) {
+                            is ImportOutcome.Success -> result.entry
+                            is ImportOutcome.Failure -> null
+                        }
+                    }
+                    if (entries.isEmpty()) GazeTreeGalleryOutcome.Failed else GazeTreeGalleryOutcome.Imported(entries)
+                }
+            }
+            runOnUiThread { onOutcome(outcome) }
+        }, "sp-puzzle-gazedrop").apply { isDaemon = true }.start()
+    }
+
     /** 当前设置语言对应的双语文案（Toast 等平台反馈用；Compose 内走控制器 state）。 */
     private fun strings() = when (SettingsPrefs(this).load().locale) {
         LocaleTag.EN_US -> PuzzleStringsBank.EN_US
@@ -175,8 +216,7 @@ class PuzzleActivity : SpatialLaunchActivity() {
 
     // ------------------------------------------------------------- back
 
-    private fun registerBackCallback() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    private fun registerBackCallback() {        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
         val callback = OnBackInvokedCallback {
             // WP6 返回优先级路由（SPEC §5.5）：完成卡 → 确认卡 → 设置 → 引导 →
             // W2 图库窗 → 根层未消费时 finish（Spatial 宿主保留窗口状态）。
@@ -208,4 +248,11 @@ class PuzzleActivity : SpatialLaunchActivity() {
         }
         super.onDestroy()
     }
+}
+
+/** GazeDrop 目录树批量导入结果（W2 图库窗横幅状态据此映射）。 */
+sealed interface GazeTreeGalleryOutcome {
+    data class Imported(val entries: List<UserImageEntry>) : GazeTreeGalleryOutcome
+    data object Empty : GazeTreeGalleryOutcome
+    data object Failed : GazeTreeGalleryOutcome
 }

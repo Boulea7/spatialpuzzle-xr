@@ -19,29 +19,30 @@ import com.pico.spatial.ui.foundation.dsl.WorldScale
 import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
 import com.pico.spatial.ui.platform.resize.ContainerResizeType
 import io.github.boulea7.spatialpuzzle.data.GalleryRepository
-import io.github.boulea7.spatialpuzzle.i18n.PuzzleLocale
-import io.github.boulea7.spatialpuzzle.ui.GalleryPieceArtSource
-import io.github.boulea7.spatialpuzzle.ui.GalleryWindowSkeleton
-import io.github.boulea7.spatialpuzzle.ui.PuzzleDesk
+import io.github.boulea7.spatialpuzzle.ui.GalleryWindowContent
+import io.github.boulea7.spatialpuzzle.ui.ImportSource
+import io.github.boulea7.spatialpuzzle.ui.RepositoryGalleryThumbSource
+import io.github.boulea7.spatialpuzzle.ui.findPuzzleActivity
+import io.github.boulea7.spatialpuzzle.tokens.PuzzleTheme
 
 /**
- * SpatialPuzzle 窗口图（WP1 双窗骨架 → WP7 W1 真实对局台）：
+ * SpatialPuzzle 窗口图（WP1 双窗骨架 → WP7 W1 真实对局台 → WP8 真实图库/设置）：
  *
  * 1. [DefaultWindowContainer] —— W1 主拼图桌（Manifest 元数据 MainPlanarWindow，
  *    默认 1280×860dp Planar、材质背景），最小约束 960×640dp（SPEC §5.1），
- *    WP7 起内容为真实 [PuzzleDesk]（Canvas 拖拽吸附 / 齿边 / 控制条 /
- *    键盘等价 / 完成卡 / 确认框），位图经 [GalleryPieceArtSource] 缓存切片；
+ *    内容为真实 PuzzleDesk（Canvas 拖拽吸附 / 齿边 / 控制条 / 键盘等价 /
+ *    完成卡 / 确认框 / 三步引导 / 右侧设置 Subwindow / 底部状态胶囊），
+ *    位图经 GalleryPieceArtSource 缓存切片；
  * 2. [WindowContainer] id=[PuzzleWindowIds.GALLERY]（`puzzle_gallery`）——
  *    W2 图库战绩窗，760×880dp Planar、Automatic 缩放、Dynamic 世界缩放、
- *    材质背景；运行时由 W1 的「图库」按钮经
- *    `LocalSpatialNavigator.openWindowContainer(GALLERY, GALLERY, Bundle())`
- *    幂等打开，WP8 替换 [GalleryWindowSkeleton] 为真实 GalleryWindowContent。
+ *    材质背景；WP8 起内容为真实 [GalleryWindowContent]（14 内置图网格 +
+ *    用户图删除 + 四导入通道 + 每图三难度最佳 + 战绩页），运行时由 W1 的
+ *    「图库」按钮经 `LocalSpatialNavigator.openWindowContainer(GALLERY,GALLERY)`
+ *    幂等打开。
  *
- * W1 内容自带 [io.github.boulea7.spatialpuzzle.tokens.PuzzleTheme]
- * （三主题 + textScale fontScale + reduceMotion）；外层保留 PICO [PicoTheme]
- * 供 PICO design 组件取默认主题。语言/主题来自控制器唯一 StateFlow。
- * WP8 在此图接入设置 Subwindow（360dp Right）与 Augment 状态胶囊；
- * WP9 增加 MR Stage（SpatialPuzzleRoom，需真机与 SPATIAL_DATA 权限）。
+ * W1/W2 内容各自套 [PuzzleTheme]（三主题 + textScale fontScale +
+ * reduceMotion）；外层保留 PICO [PicoTheme] 供 PICO design 组件取默认主题。
+ * 语言/主题来自控制器唯一 StateFlow。WP9 增加 MR Stage（真机）。
  */
 fun spatialPuzzleApp(scope: SpatialAppScope, controller: PuzzleController) = with(scope) {
     DefaultWindowContainer {
@@ -58,7 +59,9 @@ fun spatialPuzzleApp(scope: SpatialAppScope, controller: PuzzleController) = wit
         val navigator = LocalSpatialNavigator.current
         val context = LocalContext.current
         val artSource = remember {
-            GalleryPieceArtSource(GalleryRepository(context.applicationContext))
+            io.github.boulea7.spatialpuzzle.ui.GalleryPieceArtSource(
+                GalleryRepository(context.applicationContext),
+            )
         }
 
         // 注册 W2 窗口关闭动作，供控制器返回路由（手柄 B / Esc / 系统返回）调用。
@@ -74,7 +77,7 @@ fun spatialPuzzleApp(scope: SpatialAppScope, controller: PuzzleController) = wit
         }
 
         PicoTheme {
-            PuzzleDesk(
+            io.github.boulea7.spatialpuzzle.ui.PuzzleDesk(
                 controller = controller,
                 artSource = artSource,
                 onOpenGallery = {
@@ -107,17 +110,43 @@ fun spatialPuzzleApp(scope: SpatialAppScope, controller: PuzzleController) = wit
         enableMaterialBackground = true,
     ) {
         val state by controller.uiState.collectAsState()
+        val context = LocalContext.current
+        val navigator = LocalSpatialNavigator.current
+        val galleryRepository = remember { GalleryRepository(context.applicationContext) }
+        val thumbSource = remember(galleryRepository) {
+            RepositoryGalleryThumbSource(galleryRepository)
+        }
         PicoTheme {
-            io.github.boulea7.spatialpuzzle.tokens.PuzzleTheme(settings = state.settings) {
-                GalleryWindowSkeleton(locale = state.locale.toPuzzleLocale())
+            PuzzleTheme(settings = state.settings) {
+                GalleryWindowContent(
+                    controller = controller,
+                    thumbSource = thumbSource,
+                    builtinImages = galleryRepository.images,
+                    onClose = {
+                        runCatching {
+                            navigator.closeWindowContainer(
+                                PuzzleWindowIds.GALLERY,
+                                PuzzleWindowIds.GALLERY,
+                            )
+                        }
+                        controller.closeGallery()
+                    },
+                    onLaunchImport = { source ->
+                        val activity = context.findPuzzleActivity()
+                        when (source) {
+                            ImportSource.PHOTO_PICKER -> activity?.launchPhotoPicker() ?: false
+                            ImportSource.SAF_FILES -> activity?.launchDocumentPicker() ?: false
+                            ImportSource.GAZE_DROP -> activity?.launchGazeDropTree() ?: false
+                            // 分享指引由 GalleryWindow 经控制器 Toast 给出；
+                            // 真实分享导入走 PuzzleActivity 的 ACTION_SEND intent。
+                            ImportSource.SHARE -> true
+                        }
+                    },
+                )
             }
         }
     }
 }
-
-/** app 层语言标签 → i18n 银行枚举。 */
-private fun LocaleTag.toPuzzleLocale(): PuzzleLocale =
-    if (this == LocaleTag.EN_US) PuzzleLocale.EN_US else PuzzleLocale.ZH_CN
 
 // 窗口尺寸契约（与 PuzzleTokens / Manifest meta 保持一致；集中在此供 DSL 引用）。
 private val PuzzleMainMinWidth = 960.dp

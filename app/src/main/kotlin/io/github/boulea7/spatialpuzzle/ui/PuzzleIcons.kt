@@ -44,7 +44,7 @@ enum class PuzzleGlyph {
     GALLERY, SETTINGS, LANGUAGE, HINT, UNDO, PAUSE, PLAY, RESTART,
     REFERENCE, CLOSE, CHECK, SAVE, TRASH, BACK, SOUND, VIBRATE, THEME,
     TEXT_SIZE, MOTION, EDGE_JIGSAW, EDGE_SQUARE, GHOST, INFO, LEGAL,
-    PRIVACY, CREDITS, RETRY, IMPORT, USER, RECORDS, CROP, PLUS,
+    PRIVACY, CREDITS, RETRY, IMPORT, USER, RECORDS, CROP, PLUS, CHEVRON_RIGHT,
 }
 
 /** 以 [tint] 在 [Modifier.size] 方框内绘制原创图标；装饰用途不传 contentDescription。 */
@@ -325,6 +325,12 @@ private fun DrawScope.drawPuzzleGlyph(glyph: PuzzleGlyph, tint: Color) {
         PuzzleGlyph.BACK -> {
             val p = Path().apply {
                 moveTo(u * 0.62f, u * 0.20f); lineTo(u * 0.30f, u * 0.50f); lineTo(u * 0.62f, u * 0.80f)
+            }
+            strokePath(p, width = stroke * 1.1f)
+        }
+        PuzzleGlyph.CHEVRON_RIGHT -> {
+            val p = Path().apply {
+                moveTo(u * 0.38f, u * 0.20f); lineTo(u * 0.70f, u * 0.50f); lineTo(u * 0.38f, u * 0.80f)
             }
             strokePath(p, width = stroke * 1.1f)
         }
