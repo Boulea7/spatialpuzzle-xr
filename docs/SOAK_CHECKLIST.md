@@ -3,8 +3,8 @@
 > 适用版本：SpatialPuzzle 0.1.0（`io.github.boulea7.spatialpuzzle`，
 > PICO Space Pro / PICO OS 6 / Android 16 / PICO Spatial SDK 6.3.4，
 > minSdk 32 / targetSdk 35，仅 arm64-v8a）。本清单是赛事准入
-> 「连续运行 30 分钟无崩溃、卡死、数据丢失」（SPEC 第 12、13 章）的
-> **机主执行手册**，与 `docs/SPEC.md` 第 12 章的脚本化方案配套：
+> 「连续运行 30 分钟无崩溃、卡死、数据丢失」（建造规格 CLONE_SPEC 第 12、13 章）的
+> **机主执行手册**，与 `docs/CLONE_SPEC.md` 第 12 章的脚本化方案配套：
 > §1–§3 是头显上的人工协议（面板模式本轮即可执行；MR 房间轮标注为
 > deferred 真机阶段），§4 是风险到代码位置的审计表，§5 是仓库内确定性
 > JVM 浸泡/猴子模拟的真实结果与边界。

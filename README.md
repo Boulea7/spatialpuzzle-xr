@@ -27,8 +27,35 @@ Frame 构造 / 跟踪恢复状态机 / 射线-坐标桥内核与 58 个几何测
   待真机 Stage 包在用户进入房间时运行时申请、拒绝可回退面板
 
 > 合规门禁 `scripts/check-ip-gate.sh` 对 `app/`、`store/` 与仓根物料扫描
-> 第三方对标产品名与影视/游戏 IP 词表；完整调研规格在 [docs/SPEC.md](docs/SPEC.md)
-> （`docs/` 为门禁白名单，其中引用的对标名称仅用于功能调研）。
+> 第三方对标产品名与影视/游戏 IP 词表；完整调研与建造规格在
+> [docs/CLONE_SPEC.md](docs/CLONE_SPEC.md)（`docs/` 为门禁白名单，其中引用的对标
+> 名称仅用于功能调研）；当前实际交付内容的简明产品规格见
+> [docs/SPEC.md](docs/SPEC.md)，3 分钟路演脚本见 [docs/ROADSHOW.md](docs/ROADSHOW.md)。
+
+## 快速上手与输入方式
+
+安装 Debug/Release APK 后在 PICO Space Pro（或兼容 Android 设备）应用库启动
+**空间拼图**：首启是三步引导（选图与难度 → 操作方式 → 开始），可随时「跳过引导」；
+引导后进入 W1 主拼图桌，右上角「图库 / Gallery」打开 W2 图库战绩窗（两窗同屏），
+齿轮打开 360dp 设置子窗。
+
+| 动作 | 凝视 + 捏合 / 手柄 | 键盘（兜底，所有动作等价） |
+| --- | --- | --- |
+| 抓起 / 拖动碎片 | 凝视碎片至高亮后捏合，或手柄射线指向碎片扣扳机拖动；越过 touch slop 才抓起 | `Tab` 移动焦点环到碎片/控件，`Enter` 抓起/放下；方向键移动当前碎片 |
+| 吸附 / 锁定 | 靠近格位 0.42 格半径自动吸附；内容对位才松绿描边锁定 | 方向键逐格移动，靠近自动吸附；`Enter` 放下 |
+| 提示 | 点底部「提示 / Hint」按钮 | `H` |
+| 撤销 | 点「撤销 / Undo」 | `U`（撤销栈上限 50） |
+| 暂停 / 继续 | 点「暂停 / Pause」 | `P` |
+| 重开 | 点「重开 / Restart」（同种子） | `R` |
+| 参考图透明度 | 点「参考图 / Reference」循环四档 | `T` |
+| 打开图库 / 第二窗口 | 点顶部「图库 / Gallery」 | `G` |
+| 返回 / 关闭逐层 | 手柄 B 键或屏幕关闭钮 | `Esc`（OnBackInvoked 同链：完成卡→确认框→设置→引导→图库→退出） |
+| 语言切换 | 设置子窗「语言」分段（中文 / English，下一帧生效） | `Tab` + `Enter` 操作分段控件 |
+
+所有可点元素热区 ≥60dp 并带 contentDescription；每个 gaze/pinch 动作都有键盘或手柄
+等价通道（`SemanticsWiringGateTest` / `BoardKeyRoutingTest` 钉死）。手柄射线与凝视
+hover 走标准 Compose 点击链；抓取/吸附/锁定有固定增益音效（可在设置关音量/提示音）
+与触觉预设（可关），hover 扫过不发马达噪音（Zero-Hover 配置注入）。
 
 ## 已交付功能（面板 MVP 第一切片，WP1–WP10）
 
@@ -204,7 +231,9 @@ tools/                        # build_gallery/gen_puzzle_art/gen_puzzle_audio/ma
                               #   vibelab_check.py + 单测、spatial-lint/
 scripts/                      # check-ip-gate / zero-leak-audit / verify-licenses
 store/                        # 图标/海报/详情帧与 screens/real-*.png（截图管线产物）
-docs/SPEC.md                  # 完整建造规格（仓内工作副本）
+docs/SPEC.md                  # 实际交付的简明产品规格（as-built）
+docs/CLONE_SPEC.md            # 完整调研与建造规格（干净室 SPEC 工作副本）
+docs/ROADSHOW.md              # 3 分钟路演分镜 + 10 问 Q&A + 评分映射 + 现场演示清单
 docs/SOAK_CHECKLIST.md        # 30 分钟真机浸泡协议 + JVM 模拟真实结果
 .github/workflows/ci.yml      # android-tests / spatial-lint / python-tools / release-checks
 ```
@@ -237,3 +266,95 @@ docs/SOAK_CHECKLIST.md        # 30 分钟真机浸泡协议 + JVM 模拟真实�
 - 新增素材/依赖必须同步 `ASSET_CREDITS.md` / `THIRD_PARTY_NOTICES.md` 并过
   对应门禁；内置素材只用 CC0-1.0 或本项目原创（生成脚本在 `tools/`），
   不引入任何第三方游戏/影视 IP 名称、角色、美术或音效。
+
+---
+
+# SpatialPuzzle 空间拼图 — English summary
+
+**SpatialPuzzle** is an offline, account-free, data-collection-free open-source
+(MIT) spatial jigsaw game for PICO Space Pro / PICO OS 6, built with Kotlin 2.1.20,
+AGP 8.13.2, Gradle 8.13 and the PICO Spatial SDK BOM 6.3.4 (Spatial Compose).
+`minSdk 32`, `compile/targetSdk 35`, `arm64-v8a` only; package
+`io.github.boulea7.spatialpuzzle`, launcher label **空间拼图 (SpatialPuzzle)**.
+
+## What it does (v0.1.0 panel slice, fully shipped and tested)
+
+- Cut your own photos (system Photo Picker, SAF file picker, system share intent, or
+  the GazeDrop inbox — copies stay in app-private storage) or one of 14 bundled
+  original/CC0 pictures into **3×3, 4×4 or 5×5** grids.
+- Drag jigsaw pieces on a single Canvas in a warm-paper white liquid-glass panel;
+  pieces snap within a 0.42-cell radius and **lock only when the content matches the
+  target cell** (never auto-merge neighbours). Seeded deterministic shuffle, active
+  timer, move count, hints (3 s marker), undo (≤50), pause/resume, restart
+  (same/new seed), four reference-image opacity levels, per-picture/per-difficulty
+  best time and fewest-moves records, and atomic save/resume with `.bak` and
+  corruption quarantine.
+- **Two windows plus a settings subwindow**: W1 puzzle desk `MainPlanarWindow`
+  (1280×860dp) and W2 gallery & records window `puzzle_gallery` (760×880dp) coexist
+  via stable window ids; a 360dp settings subwindow offers instant zh/English
+  switching, three themes (light liquid-glass / dark / high-contrast), three font
+  scales, reduce-motion, sound volume/toggle and haptic toggle, edge style and
+  reference opacity, in-app legal documents and clear-all-data.
+- Spatial audio hooks (8 Kenney CC0 OGG cues + a seeded synthesized arpeggio via
+  SoundPool with a fixed gain table) and haptic presets (grab/snap/lock + completion
+  double pulse) with platform calls wrapped in try/catch and a Zero-Hover
+  configuration so ray hover does not buzz.
+- The MR room mode is **not** shipped as a runtime: only the pure-Kotlin placement
+  kernel exists and is tested — plane classification, BoardFrame construction,
+  tracking recovery state machine and ray↔coordinate bridge plus vendored bounded
+  geometry (58 MR/geometry tests). The real Stage/SpatialView runtime needs a Space
+  Pro headset and the `com.picovr.permission.SPATIAL_DATA` runtime permission; it is
+  listed as a deferred package and is not claimed in the store manifest.
+
+## How to play (all input paths are equivalent)
+
+Gaze at a piece until it highlights and pinch, or point the controller ray and pull
+the trigger to grab/drag; release near a cell to snap. Every gaze/pinch action has a
+keyboard/controller fallback: `Tab`/`Enter` focus and activate, arrow keys move the
+focused piece, `H` hint, `U` undo, `P` pause, `R` restart, `T` cycle reference
+opacity, `G` open the gallery window, `Esc`/controller B walk the back stack
+(completion card → confirm dialog → settings → onboarding → gallery → exit). All
+touch targets are ≥60dp with content descriptions.
+
+## Build and test
+
+```sh
+export JAVA_HOME="$HOME/.local/share/mise/installs/java/temurin-21"
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+./gradlew --offline testDebugUnitTest assembleRelease   # required gate
+node tools/spatial-lint/cli.mjs --strict --ignore tools/spatial-lint/test .
+python3 -I -m unittest discover -s tools
+python3 -I tools/build_gallery.py --check
+bash scripts/check-ip-gate.sh && bash scripts/zero-leak-audit.sh
+python3 -I "$HOME/Developer/Personal/vibelab-starter/tools/vibelab_check.py" .
+```
+
+Current verified state on this machine (2026-12-04, Temurin 21, offline):
+**261 JVM unit tests, 0 failures/0 errors** (domain state machine/geometry, codec and
+stores, i18n completeness, UI routing/semantics/window contracts, audio mapping and
+asset ledger, haptic presets, MR kernels, 45-minute seeded soak simulation with
+1018 intents and a 200,000-intent monkey stress test, Manifest zero-permission gate,
+and Roborazzi/Robolectric real-Compose screenshot frames); `assembleRelease` succeeds;
+spatial-lint strict reports 0 errors/0 warnings; the Vibe Lab checker reports
+**PASS 24 · WARN 1 (gitignored local.properties) · FAIL 0**; Python tools 53 tests
+pass; IP/leak/gallery gates pass. Store assets in `store/` (icon-1024.jpg,
+square-poster-1024.jpg, poster-2560x1440.jpg, detail-1..4.jpg, 16 real
+`screens/real-*.png`, and the in-package PXRC-Package-R1001 three-layer icon plus
+SDF masks) are produced by committed Pillow scripts under `tools/`.
+
+**Needs a real headset (not yet verified by the build agents)**: 30-minute on-device
+soak, actual gaze/pinch/controller ergonomics, Spatial audio/haptic hardware output,
+window placement and the deferred MR Stage. The headset protocol and risk-to-code
+table are in [docs/SOAK_CHECKLIST.md](docs/SOAK_CHECKLIST.md); the JVM soak/monkey
+results are recorded in its §5.
+
+## Privacy and license
+
+No `INTERNET` permission, zero runtime permissions in the panel manifest, no account,
+no analytics/ads/crash SDK, `allowBackup=false`; all user data stays in app-private
+storage and the policy is bilingual in [PRIVACY.md](PRIVACY.md). Product code and
+`tools/` scripts are MIT (Copyright (c) 2026 Boulea7, [LICENSE](LICENSE)); the 10 CC0
+pictures and 8 Kenney CC0 sounds are credited in [ASSET_CREDITS.md](ASSET_CREDITS.md),
+vendored MIT geometry and notices in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+No third-party game/film IP names, characters or art appear in product code, resources
+or store text.
