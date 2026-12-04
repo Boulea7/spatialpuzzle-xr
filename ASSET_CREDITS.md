@@ -1,12 +1,16 @@
 # ASSET_CREDITS.md — SpatialPuzzle 内置素材台账
 
-本文件逐文件登记 `app/src/main/assets/gallery/` 中 14 张内置拼图图片的来源、
-许可、复制日期与修改说明。所有内置图片要么来自本机已核验许可的
+本文件逐文件登记 `app/src/main/assets/gallery/` 中 14 张内置拼图图片与
+`app/src/main/assets/audio/` 中 9 个音效文件的来源、许可、复制日期与修改说明。
+所有内置图片要么来自本机已核验许可的
 `pico-asset-library`（CC0-1.0），要么是本项目用仓内脚本固定随机种子生成的
-原创作品（MIT）。不包含任何第三方游戏/影视 IP 的名称、角色或美术。
+原创作品（MIT）；音效为 8 条 Kenney CC0-1.0 OGG 与 1 条本项目脚本合成的
+MIT WAV 完成琶音。不包含任何第三方游戏/影视 IP 的名称、角色或美术、音效。
 
-- 台账核对命令：`python3 -I tools/build_gallery.py --check`（仅标准库解析
+- 图片台账核对命令：`python3 -I tools/build_gallery.py --check`（仅标准库解析
   JPEG/PNG 尺寸，校验 14 个文件、`gallery.json` 条数/许可与本台账一一对应）。
+- 音频台账核对：`./gradlew --offline testDebugUnitTest --tests "*AssetLedgerTest"`
+  （音频文件 ↔ 本台账一一对应，OGG `OggS` / WAV `RIFF....WAVE` 头断言）。
 - 构建命令：`uv run --offline --with pillow python3 tools/gen_puzzle_art.py`
   然后 `uv run --offline --with pillow python3 tools/build_gallery.py`。
 - 复制日期统一为 **2026-12-04**（任务执行日）。
@@ -162,13 +166,53 @@
 - 生成/复制日期：2026-12-04
 - 修改说明：脚本直接生成 1536×1536；`build_gallery.py` 中心裁剪（恒等）+ JPEG q85 归一化
 
+## 音频素材（9 个文件：8 条 Kenney CC0 OGG + 1 条本项目合成 WAV）
+
+音频目录：`app/src/main/assets/audio/`。复制日期统一为 **2026-12-04**；
+8 条 OGG 于当日从本机已核验许可的资产库 `~/Developer/Personal/pico-asset-library/kenney/`
+（仓外只读位置；绝对路径不入库）按 WP9 契约逐文件复制，复制后 SHA-256 与
+源文件逐一一致，容器头均为 `OggS`（Ogg Vorbis）。Kenney（Kenney Vleugels，
+`https://kenney.nl`）的 **Interface Sounds** 与 **Impact Sounds** 资源包均以
+**Creative Commons Zero v1.0 Universal (CC0-1.0)** 发布（各包 `License.txt`
+原文：`License: (Creative Commons Zero, CC0) http://creativecommons.org/publicdomain/zero/1.0/`；
+CC0 不要求署名，Kenney 建议署名 `Assets by Kenney (https://kenney.nl), released under CC0 1.0.`）。
+本应用不使用任何第三方游戏/影视音效。
+
+| 包内文件 | 来源包 / 源相对路径（`~/Developer/Personal/pico-asset-library/kenney/` 下） | 触发点（SPEC §6.1） | 基准增益 | 许可 |
+| --- | --- | --- | --- | --- |
+| `click_001.ogg` | `interface-sounds/Audio/click_001.ogg`（Interface Sounds） | 通用按钮/控件点击 `AudioCue.CLICK` | 0.25 | CC0-1.0 |
+| `click_003.ogg` | `interface-sounds/Audio/click_003.ogg`（Interface Sounds） | 暂停 / 重开 `SoundPuzzlePort.pauseRestart` | 0.30 | CC0-1.0 |
+| `select_001.ogg` | `interface-sounds/Audio/select_001.ogg`（Interface Sounds） | 抓起碎片 `AudioCue.GRAB` | 0.30 | CC0-1.0 |
+| `drop_001.ogg` | `interface-sounds/Audio/drop_001.ogg`（Interface Sounds） | 松手吸附到格（无论对错，同调不惩罚）`AudioCue.SNAP` | 0.40 | CC0-1.0 |
+| `confirmation_001.ogg` | `interface-sounds/Audio/confirmation_001.ogg`（Interface Sounds） | 对位锁定叠播第一层 `AudioCue.LOCK` | 0.50 | CC0-1.0 |
+| `switch_001.ogg` | `interface-sounds/Audio/switch_001.ogg`（Interface Sounds） | 提示 `AudioCue.HINT` | 0.30 | CC0-1.0 |
+| `confirmation_004.ogg` | `interface-sounds/Audio/confirmation_004.ogg`（Interface Sounds） | 错误 / 拒绝 `AudioCue.ERROR` | 0.30 | CC0-1.0 |
+| `impactWood_medium_000.ogg` | `impact-sounds/Audio/impactWood_medium_000.ogg`（Impact Sounds） | 对位锁定叠播第二层轻木归位音 `AudioCueMapping.LOCK_WOOD_ASSET` | 0.35 | CC0-1.0 |
+| `complete_arpeggio.wav` | 本项目脚本 `tools/gen_puzzle_audio.py` 固定种子 `SEED=20261204` 合成（标准库 `wave`+`math`+`random`，44.1 kHz / 16-bit / 单声道 / 1.200 s，C5-E5-G5-C6-E6 五音上行琶音） | 全部锁定完成 `AudioCue.COMPLETE` | 0.60 | **MIT**（原创，Copyright (c) 2026 Boulea7） |
+
+复现命令（仅 Python 标准库，隔离模式）：
+
+```sh
+python3 -I tools/gen_puzzle_audio.py
+# 输出 app/src/main/assets/audio/complete_arpeggio.wav；同种子两次运行 SHA-256 一致。
+```
+
+台账与包内文件的一一对应、`OggS`/`RIFF....WAVE` 头与 WAV 格式由
+`app/src/test/kotlin/io/github/boulea7/spatialpuzzle/audio/AssetLedgerTest.kt`
+在 `./gradlew --offline testDebugUnitTest` 中强制校验；映射与增益由
+`AudioCueMappingTest` 钉死。SoundPool `maxStreams=12`、
+`USAGE_ASSISTANCE_SONIFICATION`，加载/播放全部失败静默降级，不申请音频权限。
+
 ## 台账维护规则
 
-1. 新增内置图片必须先确认许可（CC0-1.0 / 原创 MIT / 其他宽松许可），并在本文件
+1. 新增内置图片或音频必须先确认许可（CC0-1.0 / 原创 MIT / 其他宽松许可），并在本文件
    逐文件登记 id、标题、来源 URL、许可、复制日期与修改说明。
 2. `gallery.json` 的 14 条记录与 `app/src/main/assets/gallery/` 文件、本台账三者
    必须一一对应；`GalleryManifestTest` 与 `python3 -I tools/build_gallery.py --check`
    会强制校验。
 3. 不引入平台许可（如 Pexels/Unsplash 平台许可）照片作为随包再分发素材；
    真实照片需求由用户本地导入通道覆盖（图片只存应用私有目录，不上传）。
-4. 音效素材台账将在音频工作包追加到本文件（`app/src/main/assets/audio/`）。
+4. `app/src/main/assets/audio/` 的每个音频文件必须在本文件「音频素材」表登记，
+   且表中出现的每个音频文件名都必须有包内文件；`AssetLedgerTest` 强制一一对应
+   并断言 OGG/WAV 容器头。新增 Kenney 音效仍取 `~/Developer/Personal/pico-asset-library/kenney/`
+   已核验 CC0 包，复制后核对 SHA-256 与文件头。

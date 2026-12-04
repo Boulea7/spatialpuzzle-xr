@@ -58,6 +58,15 @@ interface PuzzleSoundPort {
     fun hint()
     fun complete()
     fun error()
+
+    /**
+     * 暂停/重开专用反馈（WP9 资产表 click_003，0.3）。默认回退普通点击音，
+     * 使既有测试假件与其他实现无需改动；生产 [io.github.boulea7.spatialpuzzle.audio.SoundPuzzlePort]
+     * 覆盖为 click_003。
+     */
+    fun pauseRestart() {
+        click()
+    }
 }
 
 /** 触觉端口：抓起/吸附/锁定/完成（WP9 接 SpatialHapticFeedback）。 */
@@ -208,7 +217,12 @@ class PuzzleController(
     private val seedSource: SeedSource = RandomSeedSource(),
     private val io: PuzzleIo = SingleThreadPuzzleIo(),
     private val sound: PuzzleSoundPort = NoOpPuzzleSoundPort,
-    private val haptics: PuzzleHapticPort = NoOpPuzzleHapticPort,
+    /**
+     * 触觉端口公开给窗口图：WP9 生产实现 [io.github.boulea7.spatialpuzzle.spatial.HapticPuzzlePort]
+     * 的平台 helper 由 Compose 组合（`rememberSpatialHapticFeedback()`）注入后
+     * `attach`；JVM 测试经构造参数传 [FakeHapticPort]。
+     */
+    val haptics: PuzzleHapticPort = NoOpPuzzleHapticPort,
     private val mainScheduler: MainScheduler? = null,
 ) {
 
@@ -530,19 +544,37 @@ class PuzzleController(
 
     fun hint() = handleIntent(PuzzleIntent.Hint)
     fun undo() = handleIntent(PuzzleIntent.Undo)
-    fun pauseGame() = handleIntent(PuzzleIntent.Pause)
-    fun resumeGame() = handleIntent(PuzzleIntent.Resume)
-    fun restart(seed: Long? = null) = handleIntent(PuzzleIntent.Restart(seed))
+
+    /** 暂停：状态机结算 + click_003 暂停音（WP9 SPEC §6.1）。 */
+    fun pauseGame() {
+        handleIntent(PuzzleIntent.Pause)
+        sound.pauseRestart()
+    }
+
+    /** 恢复：普通 UI 点击音 click_001。 */
+    fun resumeGame() {
+        handleIntent(PuzzleIntent.Resume)
+        sound.click()
+    }
+
+    /** 重开（含同种子/换种子入口）：click_003 重开音。 */
+    fun restart(seed: Long? = null) {
+        handleIntent(PuzzleIntent.Restart(seed))
+        sound.pauseRestart()
+    }
+
+    /** 通用 UI 按钮点击音（图库/设置/参考图等不产生领域事件的按钮）。 */
+    fun uiClick() = sound.click()
 
     /** 重开确认卡「同种子重拼」：保留当前种子与齿边表，只复位局内状态。 */
     fun restartSameSeed() {
         val seed = game?.config?.seed
-        handleIntent(PuzzleIntent.Restart(seed))
+        restart(seed)
     }
 
     /** 重开确认卡「换个散法」：用注入种子源取新种子重建洗牌/齿边。 */
     fun restartNewSeed() {
-        handleIntent(PuzzleIntent.Restart(seedSource.nextSeed()))
+        restart(seedSource.nextSeed())
     }
 
     /**
@@ -839,8 +871,11 @@ class PuzzleController(
 
         /**
          * 进程级入口（仿 focusspace FocusController.start(this)）：用
-         * Application filesDir 组装四个 Store 与 Android 主线程调度，
-         * 端口本包用 NoOp（WP9 替换为 SoundPool/SpatialHaptic 实现）。
+         * Application filesDir 组装四个 Store 与 Android 主线程调度；WP9 起
+         * 注入真实 [io.github.boulea7.spatialpuzzle.audio.SoundPuzzlePort]
+         * （SoundPool + CC0/原创资产）与
+         * [io.github.boulea7.spatialpuzzle.spatial.HapticPuzzlePort]
+         * （平台 helper 由窗口组合层 attach）。JVM 测试仍经构造参数传 Fake 端口。
          */
         fun start(app: Application): PuzzleController {
             val dir = File(app.filesDir, DATA_DIR_NAME).apply { mkdirs() }
@@ -857,6 +892,18 @@ class PuzzleController(
             val recordsStore = PuzzleRecordsStore(File(dir, RECORDS_FILE_NAME))
             val galleryIndexStore = GalleryUserIndexStore(File(dir, GALLERY_USER_FILE_NAME))
 
+            // WP9 真实反馈端口：SoundPool 应用级播放器（Kenney CC0 OGG +
+            // tools/gen_puzzle_audio.py 合成的完成琶音），开关/音量实时读设置；
+            // 触觉端口的平台 SpatialHapticFeedback 由 SpatialPuzzleApp 组合注入。
+            val soundPlayer =
+                io.github.boulea7.spatialpuzzle.audio.PuzzleSoundPlayer(app)
+            val soundPort = io.github.boulea7.spatialpuzzle.audio.SoundPuzzlePort(
+                player = soundPlayer,
+                settingsStore = settingsStore,
+            )
+            val hapticPort =
+                io.github.boulea7.spatialpuzzle.spatial.HapticPuzzlePort(settingsStore)
+
             val controller = PuzzleController(
                 settingsStore = settingsStore,
                 saveStore = saveStore,
@@ -866,8 +913,8 @@ class PuzzleController(
                 clock = SystemClock,
                 seedSource = RandomSeedSource(),
                 io = SingleThreadPuzzleIo(),
-                sound = NoOpPuzzleSoundPort,
-                haptics = NoOpPuzzleHapticPort,
+                sound = soundPort,
+                haptics = hapticPort,
                 mainScheduler = HandlerMainScheduler(),
             )
             controllerRef = controller

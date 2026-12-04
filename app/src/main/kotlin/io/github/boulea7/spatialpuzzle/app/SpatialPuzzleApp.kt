@@ -1,6 +1,8 @@
 package io.github.boulea7.spatialpuzzle.app
 
 import android.os.Bundle
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -16,9 +18,13 @@ import com.pico.spatial.ui.foundation.dsl.SpatialAppScope
 import com.pico.spatial.ui.foundation.dsl.WindowContainer
 import com.pico.spatial.ui.foundation.dsl.WindowContainerSize
 import com.pico.spatial.ui.foundation.dsl.WorldScale
+import com.pico.spatial.ui.platform.LocalControllerHapticConfiguration
 import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
 import com.pico.spatial.ui.platform.resize.ContainerResizeType
 import io.github.boulea7.spatialpuzzle.data.GalleryRepository
+import io.github.boulea7.spatialpuzzle.spatial.HapticPuzzlePort
+import io.github.boulea7.spatialpuzzle.spatial.ZeroHoverBuzzHapticConfiguration
+import io.github.boulea7.spatialpuzzle.spatial.rememberSpatialHapticFeedback
 import io.github.boulea7.spatialpuzzle.ui.GalleryWindowContent
 import io.github.boulea7.spatialpuzzle.ui.ImportSource
 import io.github.boulea7.spatialpuzzle.ui.RepositoryGalleryThumbSource
@@ -64,6 +70,15 @@ fun spatialPuzzleApp(scope: SpatialAppScope, controller: PuzzleController) = wit
             )
         }
 
+        // WP9：在组合层创建绑定 PICO LocalHandControllerHaptic 的触觉 helper，
+        // 注入进程控制器的 HapticPuzzlePort（设置开关在端口内判定）；离开组合
+        // 时 detach。JVM 截图测试直接渲染 PuzzleDesk，不经过本窗口图。
+        val spatialHaptic = rememberSpatialHapticFeedback()
+        DisposableEffect(controller, spatialHaptic) {
+            (controller.haptics as? HapticPuzzlePort)?.attach(spatialHaptic)
+            onDispose { (controller.haptics as? HapticPuzzlePort)?.attach(null) }
+        }
+
         // 注册 W2 窗口关闭动作，供控制器返回路由（手柄 B / Esc / 系统返回）调用。
         LaunchedEffect(navigator) {
             controller.galleryCloseAction = {
@@ -76,24 +91,30 @@ fun spatialPuzzleApp(scope: SpatialAppScope, controller: PuzzleController) = wit
             }
         }
 
-        PicoTheme {
-            io.github.boulea7.spatialpuzzle.ui.PuzzleDesk(
-                controller = controller,
-                artSource = artSource,
-                onOpenGallery = {
-                    // 稳定 id 单例：重复点击只把同一 W2 带到前台，不新建窗口。
-                    controller.openGallery()
-                    runCatching {
-                        navigator.openWindowContainer(
-                            PuzzleWindowIds.GALLERY,
-                            PuzzleWindowIds.GALLERY,
-                            Bundle(),
-                        )
-                    }
-                },
-                onOpenSettings = { controller.setOverlay(BackOverlay.SETTINGS) },
-                modifier = deskConstraints,
-            )
+        // WP9：两窗统一注入 Zero Hover Buzz 触觉配置（hover/press/step 系统
+        // 震动全关，只有刻意抓取/吸附/锁定/完成走自定义脉冲）。
+        CompositionLocalProvider(
+            LocalControllerHapticConfiguration provides ZeroHoverBuzzHapticConfiguration,
+        ) {
+            PicoTheme {
+                io.github.boulea7.spatialpuzzle.ui.PuzzleDesk(
+                    controller = controller,
+                    artSource = artSource,
+                    onOpenGallery = {
+                        // 稳定 id 单例：重复点击只把同一 W2 带到前台，不新建窗口。
+                        controller.openGallery()
+                        runCatching {
+                            navigator.openWindowContainer(
+                                PuzzleWindowIds.GALLERY,
+                                PuzzleWindowIds.GALLERY,
+                                Bundle(),
+                            )
+                        }
+                    },
+                    onOpenSettings = { controller.setOverlay(BackOverlay.SETTINGS) },
+                    modifier = deskConstraints,
+                )
+            }
         }
     }
 
@@ -116,33 +137,37 @@ fun spatialPuzzleApp(scope: SpatialAppScope, controller: PuzzleController) = wit
         val thumbSource = remember(galleryRepository) {
             RepositoryGalleryThumbSource(galleryRepository)
         }
-        PicoTheme {
-            PuzzleTheme(settings = state.settings) {
-                GalleryWindowContent(
-                    controller = controller,
-                    thumbSource = thumbSource,
-                    builtinImages = galleryRepository.images,
-                    onClose = {
-                        runCatching {
-                            navigator.closeWindowContainer(
-                                PuzzleWindowIds.GALLERY,
-                                PuzzleWindowIds.GALLERY,
-                            )
-                        }
-                        controller.closeGallery()
-                    },
-                    onLaunchImport = { source ->
-                        val activity = context.findPuzzleActivity()
-                        when (source) {
-                            ImportSource.PHOTO_PICKER -> activity?.launchPhotoPicker() ?: false
-                            ImportSource.SAF_FILES -> activity?.launchDocumentPicker() ?: false
-                            ImportSource.GAZE_DROP -> activity?.launchGazeDropTree() ?: false
-                            // 分享指引由 GalleryWindow 经控制器 Toast 给出；
-                            // 真实分享导入走 PuzzleActivity 的 ACTION_SEND intent。
-                            ImportSource.SHARE -> true
-                        }
-                    },
-                )
+        CompositionLocalProvider(
+            LocalControllerHapticConfiguration provides ZeroHoverBuzzHapticConfiguration,
+        ) {
+            PicoTheme {
+                PuzzleTheme(settings = state.settings) {
+                    GalleryWindowContent(
+                        controller = controller,
+                        thumbSource = thumbSource,
+                        builtinImages = galleryRepository.images,
+                        onClose = {
+                            runCatching {
+                                navigator.closeWindowContainer(
+                                    PuzzleWindowIds.GALLERY,
+                                    PuzzleWindowIds.GALLERY,
+                                )
+                            }
+                            controller.closeGallery()
+                        },
+                        onLaunchImport = { source ->
+                            val activity = context.findPuzzleActivity()
+                            when (source) {
+                                ImportSource.PHOTO_PICKER -> activity?.launchPhotoPicker() ?: false
+                                ImportSource.SAF_FILES -> activity?.launchDocumentPicker() ?: false
+                                ImportSource.GAZE_DROP -> activity?.launchGazeDropTree() ?: false
+                                // 分享指引由 GalleryWindow 经控制器 Toast 给出；
+                                // 真实分享导入走 PuzzleActivity 的 ACTION_SEND intent。
+                                ImportSource.SHARE -> true
+                            }
+                        },
+                    )
+                }
             }
         }
     }

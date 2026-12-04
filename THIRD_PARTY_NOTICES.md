@@ -55,8 +55,18 @@ org.json（JSON-java）许可证声明：`https://github.com/stleary/JSON-java/b
   **`ASSET_CREDITS.md`**。CC0 1.0 法律文本：
   `https://creativecommons.org/publicdomain/zero/1.0/legalcode`。
 - 4 张原创生成图片为 MIT（见第 1 节与 `ASSET_CREDITS.md`）。
-- 音频素材（Kenney CC0 OGG 与/或 `tools/gen_puzzle_audio.py` 自合成 WAV）
-  将在音频工作包追加到 `ASSET_CREDITS.md` 与本文件。
+- 音频（WP9，逐文件台账见 `ASSET_CREDITS.md`「音频素材」表）：
+  - 8 条 Kenney **CC0-1.0** OGG：`click_001.ogg`、`click_003.ogg`、
+    `select_001.ogg`、`drop_001.ogg`、`confirmation_001.ogg`、
+    `switch_001.ogg`、`confirmation_004.ogg`（Kenney **Interface Sounds** 包，
+    `https://kenney.nl/assets/interface-sounds`）与
+    `impactWood_medium_000.ogg`（Kenney **Impact Sounds** 包，
+    `https://kenney.nl/assets/impact-sounds`）。来源资产库
+    `~/Developer/Personal/pico-asset-library/kenney/` 的 `LICENSE_NOTES.md`
+    与各包 `License.txt` 均声明 CC0-1.0；复制后 SHA-256 与源文件一致。
+    Kenney 署名（非强制）：`Assets by Kenney (https://kenney.nl), released under CC0 1.0.`
+  - `complete_arpeggio.wav` 由本仓 `tools/gen_puzzle_audio.py` 固定种子
+    （20261204）以 Python 标准库合成，原创，**MIT License, Copyright (c) 2026 Boulea7**。
 - 本应用不内置任何第三方游戏/影视 IP 的名称、角色、美术或音效。
 
 ## 5. 字体
@@ -70,10 +80,34 @@ org.json（JSON-java）许可证声明：`https://github.com/stleary/JSON-java/b
 
 - 本仓壳基线、`tools/vibelab_check.py`、`tools/make_icon.py`、
   `tools/spatial-lint/` 与后续 MR 内核快照参考同矩阵的
-  `focusspace-xr` / `wordspace-xr` / `tracespace-xr` 与
+  `focusspace-xr` / `wordspace-xr` / `tracing-table-xr` 与
   `pico-space-pro-kit`（均为 Copyright (c) 2026 Boulea7 的 MIT 代码）。
   复制进本仓的文件保留来源声明与 MIT 许可头；MR vendored 快照会在对应工作包
   记录来源路径与 commit SHA。
+- WP9 触觉 helper：`app/src/main/kotlin/io/github/boulea7/spatialpuzzle/spatial/SpatialHapticFeedback.kt`
+  改编自 `focusspace-xr` 的
+  `app/src/main/kotlin/io/github/boulea7/focusspace/spatial/SpatialHapticFeedback.kt`
+  （同模式亦见于 `wordspace-xr`），包名改为
+  `io.github.boulea7.spatialpuzzle.spatial`，新增 `HapticPreset`/
+  `PuzzleHapticPresets` 与 `lock()`/`complete()` 双脉冲；保留 MIT 头
+  （Copyright (c) 2026 Boulea7）。
+- WP9 MR 纯 Kotlin 几何内核（`app/src/main/kotlin/io/github/boulea7/spatialpuzzle/mr/vendored/`）：
+  - `measure/Geometry.kt` 复制自 `tracing-table-xr`
+    `app/src/main/kotlin/dev/spacepro/measure/Geometry.kt`，来源 git HEAD
+    `6223af34aed4cf79429edf750eaa26dbd5cac621`（任务时干净树）；该文件本身
+    源自 `pico-space-pro-kit/examples/spatial-measure` commit `114d087`，
+    自带 MIT 头。包名改为 `io.github.boulea7.spatialpuzzle.mr.vendored.measure`，
+    逻辑不变。
+  - `tracing/TraceGeometry.kt` 复制自同一 `tracing-table-xr` SHA
+    `6223af34aed4cf79429edf750eaa26dbd5cac621` 的
+    `app/src/main/kotlin/dev/spacepro/tracing/TraceGeometry.kt`；包名改为
+    `io.github.boulea7.spatialpuzzle.mr.vendored.tracing`，import 重指 vendored
+    measure 包，诊断字符串译为英文（产品文案归双语表），几何逻辑不变。
+  - 对应测试快照为 `app/src/test/kotlin/io/github/boulea7/spatialpuzzle/mr/vendored/tracing/VendoredGeometryTest.kt`
+    （改编自 `TraceGeometryTest.kt`，并补平行 null / 多边形外 / 距离上限用例）。
+  - 每个 vendored 源文件顶部有 `SPATIALPUZZLE-VENDOR` 头记录来源 SHA、许可与
+    本文件条目。MR Stage/SpatialView 运行时代码不在 MVP 范围（需真机），
+    仅落地上述纯 Kotlin 内核与 JVM 测试。
 
 ## 7. 许可证核验
 
