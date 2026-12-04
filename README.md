@@ -2,13 +2,15 @@
 
 一款面向 PICO Space Pro / PICO OS 6 的**离线、无账号、无数据收集**开源空间拼图
 （MIT）。把你自己的照片（系统照片选择器 / SAF / 分享 Intent / GazeDrop 收件箱，
-仅存应用私有目录）或内置 14 张原创、CC0 图片切成 **3×3 / 4×4 / 5×5** 网格，
-在原生 Spatial Compose 白色液态玻璃面板里拖拽/捏合拼合：松手按 0.42 格半径
-吸附，内容对位才逐片锁定，绝不相邻自动合并；带种子洗牌、计时、步数、提示、
-撤销、暂停/恢复、重开、参考图四档、按图按难度最佳纪录与续局存档。反馈包含
-CC0 音效（SoundPool）与触觉预设钩子。MR 房间模式的**纯 Kotlin 平面分类 /
-Frame 构造 / 跟踪恢复状态机 / 射线-坐标桥内核与 58 个几何测试已在仓内**，
-真实 Stage/SpatialView 运行时需 Space Pro 真机，列为后续 deferred 包。
+仅存应用私有目录）或内置 **14 张原创 Pillow 场景插画**（日落群山、夜城、灯塔、
+狐狸、沙漠、行星、曼陀罗、锦鲤、热气球、雪屋、色场、花野、橘猫、机器人）切成
+**3×3 / 4×4 / 5×5** 网格，在原生 Spatial Compose 白色液态玻璃面板里拖拽/捏合
+拼合：松手按 0.42 格半径吸附，内容对位才逐片锁定，绝不相邻自动合并；带种子
+洗牌、计时、步数、提示、撤销、暂停/恢复、重开、参考图四档、按图按难度最佳纪录
+与续局存档。反馈包含 CC0 音效（SoundPool）与触觉预设钩子。MR 房间模式的**纯
+Kotlin 平面分类 / Frame 构造 / 跟踪恢复状态机 / 射线-坐标桥内核与 58 个几何
+测试已在仓内**，真实 Stage/SpatialView 运行时需 Space Pro 真机，列为后续
+deferred 包。
 
 - 包名：`io.github.boulea7.spatialpuzzle`（SPEC 第 8 章精确包名）
 - 启动标签：**空间拼图**（SpatialPuzzle）；Launcher Activity
@@ -16,9 +18,10 @@ Frame 构造 / 跟踪恢复状态机 / 射线-坐标桥内核与 58 个几何测
 - 技术栈：Kotlin 2.1.20 + AGP 8.13.2 + Gradle 8.13 + PICO Spatial SDK BOM 6.3.4
   （Spatial Compose），JDK 21 本地构建 / CI JDK 21，`minSdk 32`、
   `compileSdk/targetSdk 35`，仅 `arm64-v8a`
-- 许可证：产品代码与 `tools/` 脚本、原创生成图片、合成完成音整体 **MIT**
-  （Copyright (c) 2026 Boulea7，见 [LICENSE](LICENSE)）；10 张 CC0 图片、
-  8 条 Kenney CC0 OGG 音效见 [ASSET_CREDITS.md](ASSET_CREDITS.md)；
+- 许可证：产品代码与 `tools/` 脚本、14 张原创场景图片、合成完成音整体 **MIT**
+  （Copyright (c) 2026 Boulea7，见 [LICENSE](LICENSE)）；8 条 Kenney CC0 OGG
+  音效见 [ASSET_CREDITS.md](ASSET_CREDITS.md)（首个版本的 10 张 CC0 纹理已因
+  拼图辨识度不足被 14 张原创场景替换，来源台账保留在该文件历史说明中）；
   复用的矩阵 MIT 代码与 vendored 几何内核见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)；
   Noto Sans SC 字体为 SIL OFL 1.1（仅仓库物料脚本使用，不打进 APK）
 - 隐私：见 [PRIVACY.md](PRIVACY.md)。面板 Manifest **零真实
@@ -75,7 +78,7 @@ hover 走标准 Compose 点击链；抓取/吸附/锁定有固定增益音效（
   经 MediaStore 无需权限、再拼一张/换图/查看战绩）、确认框、暂停层、
   裁剪屏、参考图四档透明度、控制条与全部语义描述；键盘/手柄等价路由
   （H/U/P/R/T/G、方向键+Enter、焦点环）。
-- **W2 图库战绩窗**：14 张内置图（10 CC0 + 4 原创生成）网格 + 用户导入图；
+- **W2 图库战绩窗**：14 张原创场景插画（Pillow 脚本固定种子生成）网格 + 用户导入图；
   每图 3/4/5 最佳用时/最少步数与完成数、最近 20 局；四导入通道
   （Photo Picker / SAF / 分享 Intent / GazeDrop 目录）+ 坏 URI/选择器
   失败横幅；用户图删除（私有副本 + 索引）；战绩页与清除全部数据。
@@ -122,7 +125,7 @@ hover 走标准 Compose 点击链；抓取/吸附/锁定有固定增益音效（
 ## 测试结果（2026-12-04 本机 Temurin 21 离线）
 
 - `./gradlew --offline clean testDebugUnitTest assembleDebug assembleRelease`
-  全绿；JVM 单测 **261 个用例、0 失败、0 错误**（统计自
+  全绿；JVM 单测 **268 个用例、0 失败、0 错误**（统计自
   `app/build/test-results/testDebugUnitTest/*.xml`），覆盖领域状态机/几何、
   数据 codec/Store、i18n 契约、UI 路由/语义/窗口契约、音频映射与资产台账、
   触觉预设、vendored 几何、MR 四个内核、Soak/Monkey、Manifest 门禁，以及
@@ -159,8 +162,9 @@ export ANDROID_HOME="$HOME/Library/Android/sdk"
   --tests "io.github.boulea7.spatialpuzzle.spatial.PuzzleHapticPresetsTest" \
   --tests "io.github.boulea7.spatialpuzzle.mr.*"
 
-# 渲染真实 Compose 截图到 store/screens/real-*.png（Roborazzi + Robolectric）
-./gradlew --offline :app:recordPuzzleScreens
+# 渲染全部 18 张真实 Compose 帧到 store/screens/real-*.png（Roborazzi + Robolectric；
+# 夹具解码仓内真实 14 张场景 JPEG；recordPuzzleScreens 是同过滤器兼容别名）
+./gradlew --offline :app:recordStoreScreens
 ```
 
 `local.properties`（仅 `sdk.dir=...`）只在本机存在且已被 `.gitignore`
@@ -176,8 +180,10 @@ node tools/spatial-lint/cli.mjs --strict --ignore tools/spatial-lint/test .
 
 # 图片台账与 14 图一致性（标准库）
 python3 -I tools/build_gallery.py --check
-# 重新生成 4 张原创图片（需 Pillow）与完成琶音（纯标准库，固定种子可复现）
+# 重新生成 14 张原创场景图片（需 Pillow，固定种子可复现）并归一/写清单
 uv run --with pillow python3 tools/gen_puzzle_art.py
+uv run --with pillow python3 tools/build_gallery.py
+# 重新合成完成琶音（纯标准库，固定种子可复现）
 python3 -I tools/gen_puzzle_audio.py
 
 # Python 工具单测
@@ -280,8 +286,10 @@ AGP 8.13.2, Gradle 8.13 and the PICO Spatial SDK BOM 6.3.4 (Spatial Compose).
 ## What it does (v0.1.0 panel slice, fully shipped and tested)
 
 - Cut your own photos (system Photo Picker, SAF file picker, system share intent, or
-  the GazeDrop inbox — copies stay in app-private storage) or one of 14 bundled
-  original/CC0 pictures into **3×3, 4×4 or 5×5** grids.
+  the GazeDrop inbox — copies stay in app-private storage) or one of **14 bundled
+  original Pillow scene illustrations** (sunset mountains, night city, lighthouse,
+  fox, desert, planets, mandala, koi pond, balloons, snowy cabin, colour field,
+  flower meadow, cat, robot) into **3×3, 4×4 or 5×5** grids.
 - Drag jigsaw pieces on a single Canvas in a warm-paper white liquid-glass panel;
   pieces snap within a 0.42-cell radius and **lock only when the content matches the
   target cell** (never auto-merge neighbours). Seeded deterministic shuffle, active
@@ -330,15 +338,15 @@ python3 -I "$HOME/Developer/Personal/vibelab-starter/tools/vibelab_check.py" .
 ```
 
 Current verified state on this machine (2026-12-04, Temurin 21, offline):
-**261 JVM unit tests, 0 failures/0 errors** (domain state machine/geometry, codec and
+**268 JVM unit tests, 0 failures/0 errors** (domain state machine/geometry, codec and
 stores, i18n completeness, UI routing/semantics/window contracts, audio mapping and
 asset ledger, haptic presets, MR kernels, 45-minute seeded soak simulation with
 1018 intents and a 200,000-intent monkey stress test, Manifest zero-permission gate,
 and Roborazzi/Robolectric real-Compose screenshot frames); `assembleRelease` succeeds;
 spatial-lint strict reports 0 errors/0 warnings; the Vibe Lab checker reports
-**PASS 24 · WARN 1 (gitignored local.properties) · FAIL 0**; Python tools 53 tests
+**PASS 24 · WARN 1 (gitignored local.properties) · FAIL 0**; Python tools 58 tests
 pass; IP/leak/gallery gates pass. Store assets in `store/` (icon-1024.jpg,
-square-poster-1024.jpg, poster-2560x1440.jpg, detail-1..4.jpg, 16 real
+square-poster-1024.jpg, poster-2560x1440.jpg, detail-1..4.jpg, 18 real
 `screens/real-*.png`, and the in-package PXRC-Package-R1001 three-layer icon plus
 SDF masks) are produced by committed Pillow scripts under `tools/`.
 
@@ -353,8 +361,11 @@ results are recorded in its §5.
 No `INTERNET` permission, zero runtime permissions in the panel manifest, no account,
 no analytics/ads/crash SDK, `allowBackup=false`; all user data stays in app-private
 storage and the policy is bilingual in [PRIVACY.md](PRIVACY.md). Product code and
-`tools/` scripts are MIT (Copyright (c) 2026 Boulea7, [LICENSE](LICENSE)); the 10 CC0
-pictures and 8 Kenney CC0 sounds are credited in [ASSET_CREDITS.md](ASSET_CREDITS.md),
-vendored MIT geometry and notices in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+`tools/` scripts are MIT (Copyright (c) 2026 Boulea7, [LICENSE](LICENSE)); the 14
+original scene pictures are MIT too, and the 8 Kenney CC0 sounds are credited in
+[ASSET_CREDITS.md](ASSET_CREDITS.md) (the first build's 10 CC0 textures were
+replaced by the 14 distinctive scenes for puzzle playability; their provenance is
+kept in that ledger's history), vendored MIT geometry and notices in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 No third-party game/film IP names, characters or art appear in product code, resources
 or store text.

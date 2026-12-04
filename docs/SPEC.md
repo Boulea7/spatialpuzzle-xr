@@ -68,9 +68,15 @@
 
 ## 5. 图片库与导入管线（`data/`、`assets/gallery/`、`tools/build_gallery.py`）
 
-- 内置 14 张：10 张 CC0-1.0 外部纹理/场景 + 4 张由 `tools/gen_puzzle_art.py`
-  （Pillow）原创生成；统一 1536×1536 JPEG q85，`gallery.json` 登记 id/中英标题/
-  来源/许可/种子；`build_gallery.py --check` 校验台账与 `ASSET_CREDITS.md` 一致。
+- 内置 14 张：**全部为 `tools/gen_puzzle_art.py`（Pillow，固定种子 20261204）
+  确定性绘制的原创场景插画（MIT）**——日落群山、夜城灯火、海港灯塔、林间狐狸、
+  沙漠星夜、星际行星、几何曼陀罗、锦鲤池塘、热气球田野、雪夜小屋、抽象色场、
+  繁花野地、橘猫、小机器人；每张画满整个 1536×1536 画布以保证各难度每片可辨识。
+  统一 1536×1536 JPEG q85，`gallery.json` 登记 id/中英标题/来源/许可/种子；
+  `build_gallery.py --check`、`tools/test_gallery_catalog.py` 与 Kotlin
+  `GalleryManifestTest`/`I18nCompletenessTest` 校验生成器、catalog、manifest 与
+  `ASSET_CREDITS.md` 一致。首个版本的 10 张 CC0 纹理/天空盒因切片后内容近似已
+  退役，来源历史保留在 `ASSET_CREDITS.md`。
 - 四导入通道：系统 Photo Picker、SAF（`ACTION_OPEN_DOCUMENT`）、系统分享
   （Manifest `SEND image/*` intent-filter）、GazeDrop 收件箱目录。
 - 导入副本仅写应用私有 `files/spatialpuzzle/images/<imageId>/source.jpg`；
@@ -155,21 +161,22 @@
   `icon.sdf.list` meta 引用；`vibelab.yaml` 记 `icon_spec: PXRC-Package-R1001`。
 - 营销物料：`poster-2560x1440.jpg`、`square-poster-1024.jpg`、
   `detail-1..4.jpg`（均 2560×1440；detail-4 为英文对局台），由真实 Roborazzi
-  Compose 帧 `store/screens/real-*.png` 合成；16 张真实帧覆盖 W1 中英、W2 中英、
-  设置完整列、引导、完成卡、裁剪、胶囊、骨架与三主题令牌。
+  Compose 帧 `store/screens/real-*.png` 合成；18 张真实帧覆盖 W1 中英、W1 3×3/5×5
+  布局回归、W2 中英、设置完整列、引导、完成卡、裁剪、胶囊、骨架与三主题令牌；
+  全部帧由 `:app:recordStoreScreens` 用解码真实打包 JPEG 的夹具渲染。
 - 所有中文文字用仓内 `tools/fonts/NotoSansSC-VF.ttf`（SIL OFL 1.1，仅脚本使用，
   不打进 APK）。
 
 ## 12. 测试、门禁与 CI
 
-- JVM 单测 **261 个、0 失败 0 错误**（`app/build/test-results/testDebugUnitTest/*.xml`
+- JVM 单测 **268 个、0 失败 0 错误**（`app/build/test-results/testDebugUnitTest/*.xml`
   统计），含 Robolectric + Roborazzi 真实 Compose 截图测试（PNG 经 IHDR 精确尺寸与
   人工目检）。
 - 本机门禁（Temurin 21、`--offline`）：
   `./gradlew testDebugUnitTest assembleRelease` 成功；
   `node tools/spatial-lint/cli.mjs --strict --ignore tools/spatial-lint/test .`
   → 0 error / 0 warning（126 文件）；
-  `python3 -I -m unittest discover -s tools` → 53 tests OK（1 skipped）；
+  `python3 -I -m unittest discover -s tools` → 58 tests OK（1 skipped）；
   `python3 -I tools/build_gallery.py --check` PASS；
   `bash scripts/check-ip-gate.sh`、`bash scripts/zero-leak-audit.sh` 通过；
   `python3 -I <vibelab-starter>/tools/vibelab_check.py <repo>` →

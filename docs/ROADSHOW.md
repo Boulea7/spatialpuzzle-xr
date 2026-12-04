@@ -10,7 +10,7 @@
 > 真实拖拽吸附、内容对位才锁定、双窗图库战绩、中英双语、CC0 音效触觉，MR 房间模式
 > 的纯 Kotlin 平面内核已测试、真机 Stage 列为后续包。
 >
-> 诚实边界：本仓库由多代理工作流在本机完成代码与 JVM 验证（261 个单测全绿、
+> 诚实边界：本仓库由多代理工作流在本机完成代码与 JVM 验证（268 个单测全绿、
 > vibelab_check FAIL 0），**尚未在 Space Pro 真机执行 30 分钟浸泡与佩戴演示**；
 > 真机协议见 [SOAK_CHECKLIST.md](SOAK_CHECKLIST.md)。路演现场以面板双窗完整玩法为准，
 > 不演示未交付的 MR Stage。
@@ -21,14 +21,14 @@
 
 | 时间 | 段落 | 现场操作 | 评委应看到 | 讲解要点（口播） |
 | --- | --- | --- | --- | --- |
-| 0:00–0:20 | **钩子** | 头显应用库停在「空间拼图」图标（R1001 三层原创图标）；启动后 W1 暖纸白液态玻璃拼图桌；投屏主窗口 | 蓝色原创齿片 + 松绿对勾图标；W1 1280×860dp 白色玻璃面板、砖墙参考图棋盘、右侧齿边碎片托盘、底部胶囊「4×4 · 04:12 · 3/16」 | 「拼图是最古老的空间游戏。我们做的是一个为 PICO 空间面板重写的拼图：你自己的照片被切成真实齿边碎片，在房间里拖拽、吸附、对位锁定。它离线、零权限、MIT 开源。」 |
+| 0:00–0:20 | **钩子** | 头显应用库停在「空间拼图」图标（R1001 三层原创图标）；启动后 W1 暖纸白液态玻璃拼图桌；投屏主窗口 | 蓝色原创齿片 + 松绿对勾图标；W1 1280×860dp 白色玻璃面板、日落群山场景棋盘（棋盘放大居中）、与棋盘相邻的 n 列齿边碎片托盘、底部胶囊「4×4 · 04:12 · 3/16」 | 「拼图是最古老的空间游戏。我们做的是一个为 PICO 空间面板重写的拼图：你自己的照片被切成真实齿边碎片，在房间里拖拽、吸附、对位锁定。它离线、零权限、MIT 开源。」 |
 | 0:20–0:45 | **问题与主张** | 镜头切到仓库 `store/poster-2560x1440.jpg` 备用画面或口播；手指向 W1 顶部难度分段 | 3×3 / 4×4 / 5×5 三档；顶部 English/中文切换、图库、设置 | 「同类拼图应用三个通病：广告与内购、素材是第三方 IP 或网图、所谓吸附是相邻自动合并、没有真实对位规则。SpatialPuzzle 用四件事回答：照片四通道本地导入、0.42 格吸附但内容对位才锁定、双窗图库战绩、全链路可审计的开源工程。」 |
-| 0:45–1:15 | **节拍 1：选图与导入** | 点右上「图库 / Gallery」（或按 `G`）打开 W2；在「内置图库」选「红砖墙纹理」，选 3×3，点「开始拼图」；若彩排预置了用户照片，演示「我的照片」卡片 | W2 760×880dp 独立窗口与 W1 同屏；14 张原创/CC0 图卡片带每图三难度最佳（如 `3×3 00:09 · 9 步`）；底部难度与蓝色「开始拼图」 | 「14 张内置图是 10 张 CC0 纹理加 4 张我们用 Pillow 脚本原创生成的图；你也可以用系统照片选择器、SAF、分享或 GazeDrop 把自己的照片导进来——副本只进应用私有目录，Manifest 没有 INTERNET、没有任何运行时权限。」 |
-| 1:15–1:55 | **节拍 2：拖拽·吸附·锁定（核心名场面）** | 在 W1 用手柄射线（或凝视捏合）拖一块碎片到对应格位附近松手；再拖一块正确对位的片 | 碎片越过 slop 才抓起；靠近格位 0.42 半径自动吸附；**正确格**出现松绿粗描边 + 对勾角标与 180ms 弹簧金边脉冲；听到 SNAP/LOCK 音效、感到抓取/锁定触觉；错误放置只吸附不锁定 | 「注意规则：吸附不等于拼对。位置靠近会吸住，但只有图像内容对位才逐片锁定，锁定单调不可逆，邻居永远不会自动合并——这是 `SnapMath` 和 `PuzzleEngine` 里被 261 个测试钉死的规则。音效是 8 条 Kenney CC0，触觉是固定预设，hover 扫过不震马达。」 |
+| 0:45–1:15 | **节拍 1：选图与导入** | 点右上「图库 / Gallery」（或按 `G`）打开 W2；在「内置图库」选第一张「日落群山」，选 3×3，点「开始拼图」；若彩排预置了用户照片，演示「我的照片」卡片 | W2 760×880dp 独立窗口与 W1 同屏；14 张原创场景图卡片（日落群山、夜城灯火、海港灯塔、林间狐狸、沙漠星夜、星际行星、几何曼陀罗、锦鲤池塘、热气球田野、雪夜小屋、抽象色场、繁花野地、橘猫、小机器人）带每图三难度最佳（如 `3×3 00:09 · 9 步`）；底部难度与蓝色「开始拼图」 | 「14 张内置图全部是我们用仓内 Pillow 脚本 `tools/gen_puzzle_art.py` 固定种子原创绘制的场景插画，每张都画满整个 1536×1536 画布，切到 5×5 每一片都有可辨识内容；早期版本的 CC0 无缝纹理因为切片后内容近似、不好玩，已经整体替换，来源台账保留在 ASSET_CREDITS.md。你也可以用系统照片选择器、SAF、分享或 GazeDrop 把自己的照片导进来——副本只进应用私有目录，Manifest 没有 INTERNET、没有任何运行时权限。」 |
+| 1:15–1:55 | **节拍 2：拖拽·吸附·锁定（核心名场面）** | 在 W1 用手柄射线（或凝视捏合）拖一块碎片到对应格位附近松手；再拖一块正确对位的片 | 碎片越过 slop 才抓起；靠近格位 0.42 半径自动吸附；**正确格**出现松绿粗描边 + 对勾角标与 180ms 弹簧金边脉冲；听到 SNAP/LOCK 音效、感到抓取/锁定触觉；错误放置只吸附不锁定 | 「注意规则：吸附不等于拼对。位置靠近会吸住，但只有图像内容对位才逐片锁定，锁定单调不可逆，邻居永远不会自动合并——这是 `SnapMath` 和 `PuzzleEngine` 里被 268 个测试钉死的规则。音效是 8 条 Kenney CC0，触觉是固定预设，hover 扫过不震马达。」 |
 | 1:55–2:15 | **节拍 3：辅助与键盘兜底** | 按 `H`（或点提示）展示橙色 3 秒标记；按 `U` 撤销；按 `P` 暂停出现暂停层；用蓝牙键盘方向键移动一块片、Enter 放下 | 提示标记限时消失；撤销栈回退（上限 50）；暂停时计时冻结；焦点环在碎片/按钮间移动 | 「每个凝视捏合动作都有手柄和键盘等价通道：H 提示、U 撤销、P 暂停、R 重开、T 参考图四档、G 图库、Esc 逐层返回。所有热区 ≥60dp 并带语义描述，这是无障碍门禁测试的一部分。」 |
 | 2:15–2:38 | **节拍 4：双窗战绩** | 再按 `G` 把 W2 带到台前（或点顶部图库），切「战绩」分段；指卡片上的最佳标记 | W2 与 W1 共享同一控制器与数据仓库；每图每难度最佳用时/最少步数、累计完成、最近 20 局；杀进程续局由原子存档恢复 | 「多窗口是空间应用的基本要求。W1 对局桌和 W2 图库战绩窗是两个稳定 id 的 WindowContainer，幂等同屏；纪录写原子 JSON，主档损坏有 .bak 和隔离恢复，浸泡测试注入过 3 次损坏。」 |
 | 2:38–2:52 | **节拍 5：双语与无障碍** | 打开设置子窗，点「English」，界面下一帧变英文；切「深色」主题与「特大」字号；切换触觉开关 | 360dp 设置窗：Language 中文/English、Theme 浅色/深色/高对比、Text size 标准/大/特大、Reduce motion、Sound/Volume/Haptics、齿边与参考图四档、法律文档、清除数据 | 「所有用户可见字符串走中英双语表，缺键直接编译失败；三主题三档字号、减少动效、音量与触觉开关。视觉是暖纸白液态玻璃：1dp 浅描边、半透明棕软阴影、柔和打光，没有黑边。」 |
-| 2:52–3:00 | **收尾（完成与开源）** | 若彩排预置了一局接近完成的 3×3，现场锁最后一片 → 完成卡「拼图完成！」+ 新纪录徽章 +「保存完成图」；否则投屏 `store/detail-1.jpg` / `poster-2560x1440.jpg` | 完成卡淡入 + 金边、用时/步数/提示、三个新纪录徽章、保存到系统相册（MediaStore 无需权限）、再拼一张/换图/查看战绩 | 「完成卡可以把整图存进系统相册。代码 MIT 开源，261 个 JVM 测试、spatial-lint strict 零警告、Vibe Lab 校验 FAIL 0。空间拼图，把照片拼回房间。谢谢。」 |
+| 2:52–3:00 | **收尾（完成与开源）** | 若彩排预置了一局接近完成的 3×3，现场锁最后一片 → 完成卡「拼图完成！」+ 新纪录徽章 +「保存完成图」；否则投屏 `store/detail-1.jpg` / `poster-2560x1440.jpg` | 完成卡淡入 + 金边、用时/步数/提示、三个新纪录徽章、保存到系统相册（MediaStore 无需权限）、再拼一张/换图/查看战绩 | 「完成卡可以把整图存进系统相册。代码 MIT 开源，268 个 JVM 测试、spatial-lint strict 零警告、Vibe Lab 校验 FAIL 0。空间拼图，把照片拼回房间。谢谢。」 |
 
 **时间控制**：每个节拍预留 5–10 秒缓冲；超时优先保留 1:15–1:55 的核心拖拽锁定
 与 2:15–2:38 的双窗；设置快切可压缩为口播 + `store/detail-3.jpg` /
@@ -45,7 +45,7 @@
 1. 在 Space Pro 安装当前 Release（`app/build/outputs/apk/release/app-release-unsigned.apk`，
    或按 README 用 `-Pvibelab.localDebugSigning=true` 出本机签名 Debug）；应用库确认
    出现「空间拼图」与 R1001 三层图标。
-2. 完整走一遍首启三步引导（可跳过）；在 W2 选「红砖墙纹理」3×3 开始，手动拼到
+2. 完整走一遍首启三步引导（可跳过）；在 W2 选第一张「日落群山」3×3 开始，手动拼到
    约 2–3 片锁定的状态后退出应用——原子存档会保留该局，上台启动即回到可演示的
    中局（胶囊显示真实 `已拼 n/9`）。
 3. 彩排制造一条 3×3 完成纪录（或用 3×3 快速通关），让 W2 卡片出现绿色最佳标记与
@@ -90,8 +90,8 @@
 | 创新（25） | 「照片拼回房间」定位；**吸附≠对位、对位才锁定、绝不相邻自动合并**的诚实规则；照片四通道本地导入；MR 平面/坐标纯内核为空间扩展预留；MIT 全链路开源 + 可复现素材管线 | `domain/puzzle/SnapMathTest.kt`、`PuzzleEngineTest.kt`；`mr/*Test.kt`（58 测试）；`tools/gen_puzzle_art.py`、`tools/gen_puzzle_audio.py`；LICENSE | 面板玩法可现场演示；MR 仅内核（Q3） |
 | 界面视觉（15） | 暖纸白液态玻璃令牌（浅描边 + 半透明棕软阴影 + 柔光打光），无黑边；原创 R1001 三层图标 + SDF；4 张 2560×1440 详情图 + 宽/方海报；中英真实帧 | `tokens/PuzzleTokens.kt`；`app/src/main/res/drawable/icon_3d_*.png`、`values/drawables_3d.xml`；`store/detail-1..4.jpg`；`tools/make_store_assets.py` | 物料已逐张目检；真机渲染待 SOAK 核对 |
 | 交互体验（15） | **两个窗口**（W1 1280×860 + W2 760×880）+ 360dp 设置子窗 + 胶囊 + 三步引导；Canvas 真实拖拽/齿边/弹簧锁定；空间音频 SoundPool 七类 cue；触觉预设；手柄/凝视/键盘等价；≥60dp 热区与语义 | `ui/`（PuzzleDesk/BoardCanvas/GalleryWindow/SettingsSubwindow）；`audio/`、`spatial/`；`SemanticsWiringGateTest`、`BoardKeyRoutingTest`、`WindowIdContractTest`；`store/screens/real-*.png` | 面板交互可演示；空间音频/触觉硬件与手势自然度需真机验收 |
-| 功能设计（25） | 3×3/4×4/5×5；种子洗牌；0.42 吸附与对位锁定；计时/步数/提示/撤销/暂停/重开/参考图四档；每图每难度最佳 + 最近 20 局；14 内置图 + 四导入；设置全套；杀进程续局与损坏恢复 | 42 个 JUnit XML、261 用例；`state/SoakSimulationTest.kt`、`PuzzleMonkeyStressTest.kt`；`data/` stores；`docs/SPEC.md` §4–§6 | 全部 JVM 验证；真机 30 分钟协议待执行 |
-| 完成度（10） | 完整工程基线（Gradle 8.13/AGP 8.13.2/JDK21/CI 四 job）；261 测试 + 53 Python 测试；spatial-lint strict 0/0；vibelab_check FAIL 0；PRIVACY 中英、README 中英、ROADSHOW、SOAK 清单、ASSET_CREDITS、THIRD_PARTY_NOTICES；Release APK 29 MiB、16KB 对齐、仅 arm64-v8a | `.github/workflows/ci.yml`；`docs/`；`PRIVACY.md`；`ASSET_CREDITS.md`；vibelab 检查汇总 `PASS 24 · WARN 1 · FAIL 0` | 代码与物料完成；真机浸泡报告是唯一未闭合项（已给协议） |
+| 功能设计（25） | 3×3/4×4/5×5；种子洗牌；0.42 吸附与对位锁定；计时/步数/提示/撤销/暂停/重开/参考图四档；每图每难度最佳 + 最近 20 局；14 内置图 + 四导入；设置全套；杀进程续局与损坏恢复 | 42 个 JUnit XML、268 用例；`state/SoakSimulationTest.kt`、`PuzzleMonkeyStressTest.kt`；`data/` stores；`docs/SPEC.md` §4–§6 | 全部 JVM 验证；真机 30 分钟协议待执行 |
+| 完成度（10） | 完整工程基线（Gradle 8.13/AGP 8.13.2/JDK21/CI 四 job）；268 测试 + 58 Python 测试；spatial-lint strict 0/0；vibelab_check FAIL 0；PRIVACY 中英、README 中英、ROADSHOW、SOAK 清单、ASSET_CREDITS、THIRD_PARTY_NOTICES；Release APK 27.46 MiB、16KB 对齐、仅 arm64-v8a | `.github/workflows/ci.yml`；`docs/`；`PRIVACY.md`；`ASSET_CREDITS.md`；vibelab 检查汇总 `PASS 24 · WARN 1 · FAIL 0` | 代码与物料完成；真机浸泡报告是唯一未闭合项（已给协议） |
 | 路演（10） | 本套件：3 分钟分镜、操作手册、键位表、评分映射、10 问、现场清单与截图兜底 | `docs/ROADSHOW.md`（本文件）；`store/` 兜底物料 | 路演由使用者现场执行 |
 
 ---
@@ -100,7 +100,7 @@
 
 **Q1：这是完整可玩的应用，还是只有截图的原型？**
 是完整应用。拼图状态机、Canvas 拖拽、持久化、音频触觉、双窗导航都是生产代码；
-261 个 JVM 测试覆盖状态机/数据/路由/契约，其中截图测试用 Robolectric + Roborazzi
+268 个 JVM 测试覆盖状态机/数据/路由/契约，其中截图测试用 Robolectric + Roborazzi
 渲染真实 Compose 树并断言 PNG 尺寸。`store/screens/real-*.png` 是 JVM 渲染的真实
 界面帧。局限：构建代理没有头显，真机佩戴与 30 分钟浸泡尚未由我们执行，协议已备好。
 
@@ -125,12 +125,16 @@ Photo Picker/SAF/分享，完成图走 MediaStore，都是系统授权通路，�
 `allowBackup=false`，无账号、无统计/广告/崩溃 SDK，数据只在应用私有目录。
 
 **Q5：内置图片和音效有没有版权风险？**
-没有第三方游戏/影视 IP。14 张内置图 = 10 张 CC0-1.0 纹理/场景（来源、作者、许可
-登记在 `ASSET_CREDITS.md`，`build_gallery.py --check` 校验台账一致）+ 4 张由仓内
-Pillow 脚本 `tools/gen_puzzle_art.py` 原创生成；8 条音效是 Kenney CC0 OGG，完成
-琶音由 `tools/gen_puzzle_audio.py` 固定种子合成；Noto Sans SC 是 SIL OFL 1.1 且只
-用于物料脚本不打进 APK。`scripts/check-ip-gate.sh` 扫描产品代码/资源/商店文案的
-对标产品名与 IP 词表。
+没有第三方游戏/影视 IP。当前 14 张内置图全部是本项目用仓内提交的 Pillow 脚本
+`tools/gen_puzzle_art.py` 以固定种子（20261204）确定性绘制的原创场景插画，
+MIT 许可，逐图标题/画面/生成函数登记在 `ASSET_CREDITS.md` 与
+`app/src/main/assets/legal/credits.md`，`python3 -I tools/build_gallery.py --check`
+与 `tools/test_gallery_catalog.py` 校验 id/标题/台账/文件一一对应。首个构建版本
+曾打包 10 张 CC0-1.0 纹理（ambientCG 材质 + Kenney 天空盒），因无缝纹理切片后
+内容近似不可玩而整体替换；旧 CC0 来源 URL 与许可历史保留在台账中。8 条音效是
+Kenney CC0 OGG，完成琶音由 `tools/gen_puzzle_audio.py` 固定种子合成；Noto Sans SC
+是 SIL OFL 1.1 且只用于物料脚本不打进 APK。`scripts/check-ip-gate.sh` 扫描产品
+代码/资源/商店文案的对标产品名与 IP 词表。
 
 **Q6：多窗口是基本要求，你们的双窗是真的吗？**
 是。W1 `MainPlanarWindow`（1280×860dp）与 W2 `puzzle_gallery`（760×880dp）是两个
@@ -190,8 +194,9 @@ FAIL 0。任何人 clone 后按 README 的 JDK21/Android SDK 说明即可构建�
 - [ ] `store/detail-1.jpg`（中文对局台四特性）、`detail-4.jpg`（英文对局台）。
 - [ ] `store/detail-2.jpg`（图库战绩）、`detail-3.jpg`（设置无障碍，完整设置源帧
       `store/screens/real-settings-zh.png` 为 720×3000 全段）。
-- [ ] `store/screens/real-desk-zh.png` / `real-desk-en.png`（W1 中英全帧）。
-- [ ] `store/screens/real-gallery-zh.png` / `real-gallery-en.png`（W2 中英全帧）。
+- [ ] `store/screens/real-desk-zh.png` / `real-desk-en.png`（W1 中英全帧，新居中相邻布局）。
+- [ ] `store/screens/real-desk-n3-zh.png` / `real-desk-n5-zh.png`（3×3 / 5×5 布局回归帧）。
+- [ ] `store/screens/real-gallery-zh.png` / `real-gallery-en.png`（W2 中英全帧，14 张原创场景）。
 - [ ] `store/screens/real-onboarding-zh.png`（引导）、`real-complete-zh.png`（完成卡）、
       `real-crop-zh.png`（裁剪）、`real-capsule-zh.png`（胶囊）。
 - [ ] 口述时明确：这些是 Roborazzi/Robolectric 渲染生产 Compose 树的真实帧，

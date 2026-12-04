@@ -5,7 +5,7 @@
 > 选题依据：`docs/clones/RANKING.md` 榜单第 8 名 `spatial-puzzle`（加权 3.85，§2 总表第 45 行、§3.8 第 128–134 行、§4 第三波第 212 行）；调研事实固化于 `docs/research/claude-sweep/pico-store-clones.md`（拼图巡游商店数据第 99 行、品类判断第 205 行）与 W30 薄功能工具集群（42 个 PICO 应用含拼图）结论。任务来源：`docs/handoff/INTENT_GAPS_20261204.md` Q08（第 94–99 行，要求产出 SpatialPuzzle SPEC 并评估与 PhotoSpace 共壳）。
 > 目标平台：PICO Space Pro（B3110 / PICO OS 6 / Android 16，SM8850P），PICO Spatial SDK 6.3.4（Kotlin Spatial Compose，Kotlin 2.1.20 / AGP 8.13.2 / Gradle 8.13）。面板模式输入以「系统眼动 hover + 裸手捏合」为主、手柄射线与物理键盘为等价通道；MR 房间模式复用 `examples/tracing-table` 已验证的 `PlaneTrackingManager` + `SpatialView`/`AttachmentPanel` 内核，需要 `com.picovr.permission.SPATIAL_DATA` 运行时权限（仅 MR 模式申请，面板模式零权限）。
 > 新建产品仓（提案，建仓需用户授权）：`~/Developer/Personal/spatialpuzzle-xr`；GitHub 拟 `https://github.com/Boulea7/spatialpuzzle-xr`（沿用矩阵 `Boulea7/<slug>-xr` 命名，已存在 `tracespace-xr`、`focusspace-xr` 等同构仓）；包名 `io.github.boulea7.spatialpuzzle`；桌面标签：**空间拼图**（品牌名 SpatialPuzzle）。
-> 开源许可：产品代码与原创素材/生成脚本整体 **MIT**；内置图与音效全部 CC0-1.0 或本项目原创；PICO Spatial SDK 为专有 EULA 依赖，Gradle 拉取、不随仓再分发二进制。
+> 开源许可：产品代码与 `tools/` 脚本整体 **MIT**；当前 14 张内置场景图全部为本项目 Pillow 脚本原创（MIT），音效为 8 条 Kenney CC0 OGG + 1 条原创 MIT 合成 WAV；PICO Spatial SDK 为专有 EULA 依赖，Gradle 拉取、不随仓再分发二进制。
 > 节奏定位：RANKING §4 把 SpatialPuzzle 排在**第三波（2027 Q1 起）**，不占用 2026-12-19 中国区冲刺人力（第一波为 WordSpace/TraceSpace/FocusSpace/Neon Coaster）；本规格按可立即扇出实现的完整建造文档写，建议开工窗口为 12-19 后或与 PhotoSpace 切片并行；参赛主窗口为全球 Devpost 赛区 **2027-02-01 12:00 PT** 截止（官方模拟器 + `pico-cli` 可评审，面板模式保证模拟器可玩）与 Vibe Lab 长期在架（赛程事实见 `docs/CONTESTS_AND_AWARDS.md` 第 15–16 行）。
 > 干净室纪律：只依据公开商店数据、公开评论归纳、官方文档与本机已核验的 MIT/CC0 资产做独立实现；不反编译商业 APK，不复制任何对标应用的代码、素材、图标、文案或名称。对标产品名仅出现在第 1 章功能对比与第 17 章来源中；产品自身内容库、代码、资源、文案、商店物料不得出现任何第三方游戏/影视 IP 名称、角色与美术（门禁见第 4 章第 19 项）。
 > 占位符约定：发行主体、联系邮箱、隐私政策网址等只有用户知道的信息，全文用 `{{发行主体}}`、`{{联系邮箱}}`、`{{隐私政策网址}}` 占位，提交前由用户替换；本文件不含任何个人姓名、手机号、住址、邮箱、设备序列号、IP 或凭据。
@@ -14,7 +14,7 @@
 
 ## 摘要
 
-SpatialPuzzle 是一款**离线可用、无账号、无数据收集、图片完全由玩家自己决定**的 PICO 空间拼图：玩家从系统相册（Photo Picker/SAF）、分享 Intent 或 GazeDrop 投送目录选一张照片，或从 14 张内置 CC0/原创图中选图，切成 3×3（9 片）、4×4（16 片）、5×5（25 片）网格（可选经典齿边轮廓），在**原生 Spatial Compose 面板**里拖拽/捏合拼合，松手按格位吸附、内容对位才锁定，带计时、步数、提示、撤销、参考图、最佳纪录与续局存档；差异化核心是 **MR 房间模式**——进入彩色透视 Mixed Stage 后，棋盘按检测到的真实**桌面（水平平面）或墙面（垂直平面）**锚定，拼片以世界坐标散落在棋盘周围的真实表面上，玩家用手柄射线（或注视+头部射线的裸手通道、控制条按钮/键盘）把散片抓起、在平面上移动、靠近正确格位时高亮预览、松手吸附，正确拼合给出音效、触觉与归位动画。产品正面解决 RANKING §3.8 记录的轻量拼图差评簇（封面卡死、拼接误合并、需双手旋转、内容少、自定义图被订阅墙锁住），但**不正面复刻**《拼图巡游》（Puzzling Places 官方移植，摄影测量 3D 模型 + 20+ DLC，¥49.9、1520 评 91%，来源 `docs/research/claude-sweep/pico-store-clones.md` 第 99 行）：我们只做原创 2D 图片切分与轻量 MR 散片，核心链路全部由仓内已验证积木构成（Spatial Compose 面板壳、tracing-table 平面跟踪/世界面板内核、pico-asset-library 的 CC0 图音），RANKING 估工作量 S–M 2–4 周、加权 3.85 排第 8。
+SpatialPuzzle 是一款**离线可用、无账号、无数据收集、图片完全由玩家自己决定**的 PICO 空间拼图：玩家从系统相册（Photo Picker/SAF）、分享 Intent 或 GazeDrop 投送目录选一张照片，或从 14 张内置原创场景图中选图，切成 3×3（9 片）、4×4（16 片）、5×5（25 片）网格（可选经典齿边轮廓），在**原生 Spatial Compose 面板**里拖拽/捏合拼合，松手按格位吸附、内容对位才锁定，带计时、步数、提示、撤销、参考图、最佳纪录与续局存档；差异化核心是 **MR 房间模式**——进入彩色透视 Mixed Stage 后，棋盘按检测到的真实**桌面（水平平面）或墙面（垂直平面）**锚定，拼片以世界坐标散落在棋盘周围的真实表面上，玩家用手柄射线（或注视+头部射线的裸手通道、控制条按钮/键盘）把散片抓起、在平面上移动、靠近正确格位时高亮预览、松手吸附，正确拼合给出音效、触觉与归位动画。产品正面解决 RANKING §3.8 记录的轻量拼图差评簇（封面卡死、拼接误合并、需双手旋转、内容少、自定义图被订阅墙锁住），但**不正面复刻**《拼图巡游》（Puzzling Places 官方移植，摄影测量 3D 模型 + 20+ DLC，¥49.9、1520 评 91%，来源 `docs/research/claude-sweep/pico-store-clones.md` 第 99 行）：我们只做原创 2D 图片切分与轻量 MR 散片，核心链路全部由仓内已验证积木构成（Spatial Compose 面板壳、tracing-table 平面跟踪/世界面板内核、pico-asset-library 的 CC0 音效），RANKING 估工作量 S–M 2–4 周、加权 3.85 排第 8。
 
 ---
 
@@ -38,7 +38,7 @@ SpatialPuzzle 是一款**离线可用、无账号、无数据收集、图片完�
 | Petricore 面板 Puzzle Bundle 移植三款（扫雷/麻将/纸牌，PICO 国区 Space Pro 独占） | 各 ¥17.9、8 语言、**全 0 评分**（RANKING §3.8 第 130 行） | 证明「可与其他应用同时开启」的面板玩法有官方 Panel Bundle 背书，但国区移植供给粗糙、无口碑 | 原生 Spatial Compose 多窗（对局窗 + 图库战绩窗 + 设置 Subwindow + 状态胶囊）；面板可与真实房间及其他应用并存；30 分钟 soak 与真机验收按赛事红线 |
 | 手机/平板拼图 App（形态参照，不点名复制） | 免费 + 广告/IAP 海量供给 | 平面 2D、广告打断、自定义图常被锁、无空间交互 | 无广告、无网络、无权限膨胀；MR 房间散片是 2D 屏幕无法实现的价值；用户照片不出头显 |
 
-**功能等价清单（评委可对照逐项验证）**：相册/文件/分享/GazeDrop 四种选图入口、正方形裁剪、14 张内置 CC0/原创图、3×3/4×4/5×5 三档（9/16/25 片）、网格切片与可选齿边、面板拖拽/捏合 + 格位吸附 + 对位锁定、MR 桌面/墙面双锚定散片模式、手柄/裸手视线/键盘三通道等价、参考图开关、提示、撤销、暂停、重开、计时与步数、按图按难度最佳纪录、自动存档续局、完成演出与完成图保存、图库战绩第二窗、中英即时切换、无障碍降级、全离线、30 分钟稳定。
+**功能等价清单（评委可对照逐项验证）**：相册/文件/分享/GazeDrop 四种选图入口、正方形裁剪、14 张原创场景内置图、3×3/4×4/5×5 三档（9/16/25 片）、网格切片与可选齿边、面板拖拽/捏合 + 格位吸附 + 对位锁定、MR 桌面/墙面双锚定散片模式、手柄/裸手视线/键盘三通道等价、参考图开关、提示、撤销、暂停、重开、计时与步数、按图按难度最佳纪录、自动存档续局、完成演出与完成图保存、图库战绩第二窗、中英即时切换、无障碍降级、全离线、30 分钟稳定。
 
 ### 1.3 明确不做（v1.0 范围外，参赛/商店版不得留半成品入口）
 
@@ -61,7 +61,7 @@ SpatialPuzzle 是一款**离线可用、无账号、无数据收集、图片完�
 ### 1.5 品牌、名称与内容合规
 
 - 产品名 **SpatialPuzzle / 空间拼图** 为 RANKING §5.2（第 264 行）登记的独立名称；不使用「魔法拼图」「梦幻拼图」「拼图巡游」「Puzzling Places」「Cubism」等任何对标产品的中文名、英文名、包名、图标、截图或宣传语；`scripts/check-ip-gate.sh` 对 `app/`、`store/`、仓根物料扫描这些词与第三方影视/游戏 IP 词表，0 命中（本 SPEC 位于 `docs/clones/` 调研规格目录，门禁对 `docs/` 白名单）。
-- 内置图库只用 CC0/原创（第 3 章）；**竞品云库素材中出现过的第三方动漫/影视角色线稿等疑似未授权 IP 形象绝不能进入素材包**（具体名称与红线记录见 RANKING §5.2 第 263 行）；不使用任何第三方游戏/影视的名称、角色、美术、音效。
+- 内置图库只用本项目原创 MIT 场景或已核 CC0/宽松许可素材（第 3 章，当前 14 张均为原创 MIT）；**竞品云库素材中出现过的第三方动漫/影视角色线稿等疑似未授权 IP 形象绝不能进入素材包**（具体名称与红线记录见 RANKING §5.2 第 263 行）；不使用任何第三方游戏/影视的名称、角色、美术、音效。
 - 商店文案用描述性「for PICO Space Pro / 适配 PICO OS 6」，不使用 PICO/Meta 等商标 Logo、不暗示官方背书（RANKING §5.2 第 262 行）；参赛按赛事要求在简介首行加 `【PICO Space Program 参赛作品】`。
 
 ---
@@ -73,7 +73,7 @@ SpatialPuzzle 是一款**离线可用、无账号、无数据收集、图片完�
 **评审 3 分钟主路径（面板模式，模拟器可走）**：
 
 ```
-启动 W1（浅色「拼图桌」语言，默认内置图「砖墙纹理」4×4）
+启动 W1（浅色「拼图桌」语言，默认内置图「日落群山」4×4）
   → 0–5 秒：主面板中央是带半透明底图的 4×4 棋盘，右侧托盘散着 16 块切片
   → 5–15 秒：注视一块碎片高亮，捏合抓起（或手柄射线/键盘 Tab+Enter），拖到棋盘
   → 15–25 秒：靠近正确格位时格位描边亮起，松手「嗒」吸附 + 轻木音 + 短触觉，该块锁定
@@ -204,18 +204,52 @@ isCorrect(piece, cell) = piece.targetRow == cell.row && piece.targetCol == cell.
 - **切片生成与缓存**：开局时按 n 把源图切成 n² 个 `Bitmap`（齿边模式保留整格位图 + 齿形 Path 裁剪，不预先切齿形透明图）；切片位图缓存到 `filesDir/spatialpuzzle/cache/<puzzleId>/`（可选，进程内 LruCache + 磁盘缓存，重开同局直接用）；完成图由锁定后的完整源图（或棋盘合成）导出 2048×2048 PNG/JPG 到 `MediaStore.Images.Media.EXTERNAL_CONTENT_URI` 的 `Pictures/SpatialPuzzle/`（API 29+ 无需权限，minSdk 32）。
 - **内存预算**：同时驻留的切片位图 ≤ 25 张 × 约 410×410 ARGB_8888 ≈ 16 MB（齿边绘制用同尺寸）；源图 2048² ≈ 16 MB；MR 25 个面板各自纹理由系统管理，App 侧不重复持有多份。
 
-### 3.3 内置 CC0 / 原创图库（v1.0 共 14 张，随 APK 分发）
+### 3.3 内置原创场景图库（v0.1 交付：14 张，随 APK 分发）
 
-选料唯一首选来源是本机已核许可的 `~/Developer/Personal/pico-asset-library`（3.8 G、23,791 条 manifest 记录见 `CATALOG.md` 第 7–8 行、CC0 家族 97.2% 见第 25 行）；逐张登记 `ASSET_CREDITS.md`（路径/原始 URL/作者/许可/复制日期/修改说明），打包前用 `tools/build_gallery.py` 缩到 1536×1536 JPEG q85 并生成 `gallery.json`（id、文件名、标题中英、来源、许可、种子推荐）。
+**实现修订（2026-12-04，视觉评审后）**：初版 §3.3 计划的「6 张 ambientCG CC0
+无缝材质 + 4 张 Kenney CC0 天空盒 + 4 张抽象生成图」已整体替换。原因：无缝纹理
+切成 3×3/4×4/5×5 后每片内容近似（红砖/地毯/钢板各片难以区分），不满足拼图
+「每片可辨识」的核心可玩性。交付的 14 张全部是仓内提交的 Pillow 脚本
+`tools/gen_puzzle_art.py` 以固定种子 `SEED_BASE = 20261204` 确定性绘制的**原创
+场景插画（MIT）**，每张画满整个 1536×1536 画布、跨全画布有构图变化；
+`tools/build_gallery.py` 归一为 1536×1536 JPEG q85 并生成 `gallery.json`
+（id、文件名、标题中英、来源、许可、种子推荐），14 张合计约 2.5 MiB。
+id 顺序与固定推荐种子（88213 起）如下，逐图画面描述见 `ASSET_CREDITS.md` 与
+`app/src/main/assets/legal/credits.md`：
 
-| 组 | 数量 | 具体来源（本次已核对文件存在与许可） | 许可 |
-| --- | --- | --- | --- |
-| 材质纹理拼图 | 6 | ambientCG 2K Color 漫反射图（正方形 2048²，细节丰富适合切片）：`ambientcg/Bricks051/Bricks051_2K-JPG_Color.jpg`（红砖墙）、`Bricks059`、`Bricks060`、`Carpet012`、`Fabric004`、`DiamondPlate008C`（花纹钢板）；许可见 `ambientcg/LICENSE_NOTES.md` 第 17 行「全部以 CC0 1.0 发布」 | CC0-1.0 |
-| 太空风景 | 4 | Kenney Skyboxes Space：`kenney/skyboxes-space/Skyboxes/skybox-space-galaxy.png`、`skybox-space-nebula.png`、`skybox-space-band.png`、`skybox-space-day.png`（宽幅，打包脚本中心裁剪为正方形）；包内 `License.txt` 为 Kenney CC0 文本（`kenney/interface-sounds/License.txt` 同款「License: (Creative Commons Zero, CC0)」），CATALOG §0 记 Kenney 31 包 17,544 文件全部 CC0 | CC0-1.0 |
-| 原创生成图 | 4 | 本项目 `tools/gen_puzzle_art.py`（Python 3 标准库 + Pillow？——为避免构建依赖，优先用仓内已有的 Pillow 管线或纯 SVG→PNG；固定随机种子）生成的原创几何/渐变/图案：「青蓝波纹」「暖木年轮」「松绿方格」「紫金星轨」，与产品色板一致；脚本与产物入库、可复现 | 产物随产品 MIT |
+| # | id | 中文标题 | English | 场景要点 |
+| --- | --- | --- | --- | --- |
+| 1 | `sunset-mountains` | 日落群山 | Sunset Mountains | 落日辉光、云、飞鸟、雪顶山脊、湖面倒影、松树 |
+| 2 | `night-city` | 夜城灯火 | Night City | 星月夜空、三层天际线、密集亮窗、河面倒影 |
+| 3 | `ocean-lighthouse` | 海港灯塔 | Lighthouse Bay | 海浪、帆船、岩石岬角、条纹灯塔与光束 |
+| 4 | `forest-fox` | 林间狐狸 | Forest Fox | 林地光束、树木框景、坐姿橘狐、蕨类蘑菇 |
+| 5 | `desert-cactus` | 沙漠星夜 | Desert Cactus | 新月星空、流星、层叠沙丘、萨瓜罗仙人掌 |
+| 6 | `space-planets` | 星际行星 | Planet Voyage | 星云星野、带环行星、红/蓝行星、火箭 |
+| 7 | `mandala` | 几何曼陀罗 | Geometric Mandala | 多层旋转对称花瓣、珠环、角饰、中心花芯 |
+| 8 | `koi-pond` | 锦鲤池塘 | Koi Pond | 俯视池水、涟漪睡莲、五条配色各异锦鲤 |
+| 9 | `balloons` | 热气球田野 | Balloon Fields | 四只条纹热气球、拼布农田、农舍小路 |
+| 10 | `snow-cabin` | 雪夜小屋 | Snow Cabin | 雪顶木屋暖窗炊烟、雪人雪松栅栏飘雪 |
+| 11 | `color-field` | 抽象色场 | Colour Field | 柔边色块、圆角色块、圆环弧线、斜带点阵 |
+| 12 | `flower-meadow` | 繁花野地 | Flower Meadow | 蓝天白云林线栅栏、150 朵景深野花、蝴蝶 |
+| 13 | `ginger-cat` | 橘猫 | Ginger Cat | 温馨房间窗与书架、橘色虎斑猫、毛线球盆栽 |
+| 14 | `little-robot` | 小机器人 | Little Robot | 工坊舷窗星空、齿轮货架、友好机器人火花 |
 
-- 内置图标题用中性描述（如「红砖墙纹理」「星云」「青蓝波纹」），不使用任何 IP 名称；不选 Pexels/Unsplash 平台许可照片入包（CATALOG 第 482–483 行提示平台许可照片不适合随开源包整体再分发；用户自有照片通道已覆盖真实照片需求）。
-- 图库扩展（v1.1）：可从 `pico-asset-library` 的 Poly Haven CC0 贴图（22 套 2K diffuse）与 Kenney 其他包继续加；每加一张必须过许可台账与 IP 门禁。
+台账与一致性由 `python3 -I tools/build_gallery.py --check`、
+`python3 -I -m unittest discover -s tools`（含 `test_gallery_catalog.py` 交叉校验
+生成器场景 id/顺序、catalog、`gallery.json` 与 `ASSET_CREDITS`）和 Kotlin
+`GalleryManifestTest` / `I18nCompletenessTest` 强制。内置图标题用中性描述，
+不使用任何 IP 名称；不选 Pexels/Unsplash 平台许可照片入包（用户自有照片通道
+已覆盖真实照片需求）。
+
+**初版 CC0 选料方案（已退役，仅留档）**：选料首选来源曾是本机已核许可的
+`~/Developer/Personal/pico-asset-library`；计划中的 6 张 ambientCG 2K 材质
+（`Bricks051/Bricks059/Bricks060/Carpet012/Fabric004/DiamondPlate008C`，
+CC0-1.0，来源 `https://ambientcg.com/`）与 4 张 Kenney Skyboxes Space
+（galaxy/nebula/band/day，CC0-1.0，来源
+`https://kenney.nl/assets/skyboxes-space`）未进入当前 APK；其来源 URL 与许可
+历史保留在 `ASSET_CREDITS.md` 历史说明与 git 历史中。音频仍使用该资产库的
+Kenney CC0 OGG（见 §6.1）。图库后续扩展可继续新增原创场景或已核 CC0 素材，
+每加一张必须过许可台账、catalog 测试与 IP 门禁。
 
 ### 3.4 图源合规红线
 
@@ -355,8 +389,8 @@ isCorrect(piece, cell) = piece.targetRow == cell.row && piece.targetCol == cell.
 {
   "schemaVersion": 1,
   "updatedAtEpochMs": 1796349600000,
-  "puzzleId": "builtin-bricks051-4-seed-88213",
-  "image": { "kind": "builtin", "id": "bricks051", "titleZh": "红砖墙纹理", "crop": [0.0, 0.0, 1.0, 1.0] },
+  "puzzleId": "builtin-sunset-mountains-4-seed-88213",
+  "image": { "kind": "builtin", "id": "sunset-mountains", "titleZh": "日落群山", "crop": [0.0, 0.0, 1.0, 1.0] },
   "gridN": 4,
   "seed": 88213,
   "phase": "PLAYING",
@@ -415,7 +449,7 @@ isCorrect(piece, cell) = piece.targetRow == cell.row && piece.targetCol == cell.
 ```
 spatialpuzzle-xr/
 ├── LICENSE                         # MIT（Copyright (c) 2026 {{发行主体}}/Boulea7，建仓时按用户身份定）
-├── THIRD_PARTY_NOTICES.md          # tracing-table MIT 内核版权、AndroidX/Kotlin/JUnit、PICO SDK EULA、CC0 图音
+├── THIRD_PARTY_NOTICES.md          # tracing-table MIT 内核版权、AndroidX/Kotlin/JUnit、PICO SDK EULA、原创 MIT 图与 CC0/MIT 音
 ├── ASSET_CREDITS.md                # 14 张内置图 + 音效逐条台账
 ├── README.md / PRIVACY.md / vibelab.yaml
 ├── build.gradle.kts / settings.gradle.kts / gradle/wrapper (8.13) / gradle/libs.versions.toml
@@ -472,7 +506,7 @@ spatialpuzzle-xr/
 
 ## 9. 依赖与许可证表
 
-原则与 focusspace-SPEC 第 6 章一致：运行时依赖面与已验证矩阵基线对齐，不新增重型库；所有第三方代码为宽松许可或平台专有 SDK（不随仓分发二进制）；图音全部 CC0 或原创。版本坐标在 Day1 用 `./gradlew :app:dependencies` 与 POM 复核并写入 `THIRD_PARTY_NOTICES.md`。
+原则与 focusspace-SPEC 第 6 章一致：运行时依赖面与已验证矩阵基线对齐，不新增重型库；所有第三方代码为宽松许可或平台专有 SDK（不随仓分发二进制）；14 张内置图为原创 MIT，音效为 Kenney CC0 加原创 MIT。版本坐标在 Day1 用 `./gradlew :app:dependencies` 与 POM 复核并写入 `THIRD_PARTY_NOTICES.md`。
 
 | 依赖 / 资产 | 锁定版本 | 用途 | 许可证 | 核实来源（2026-12-04） |
 | --- | --- | --- | --- | --- |
@@ -646,7 +680,7 @@ adb logcat -d | grep -E "FATAL EXCEPTION|ANR in|E AndroidRuntime|PlaneTracking|S
 | Vibe Lab 图标 `app.icon` | JPG/PNG 精确 1024×1024、≤4 MB、sRGB、去 EXIF | `store/icon-1024.jpg`（原创齿片 + 格位） | Day10 脚本产出，校验 |
 | 宽海报 `app.landscape`（必填） | JPG 精确 2560×1440（16:9）、≤5 MB | `store/poster-2560x1440.jpg`：MR 透视桌面散片 + 一格高亮归位名场面 + 4–6 字大标题「把照片拼回房间」；标题高 ≥ 画面 6%；右下留平台 UI 安全区 | 缓冲期用真机截图重渲染 |
 | 方海报（赛事/商店） | JPG 1024×1024、≤5 MB | `store/square-poster-1024.jpg` | 缓冲期 |
-| 详情图 `app.detail_images`（1–7 张） | JPG/PNG 精确 2560×1440、单张 ≤5 MB | 至少 1 张真机 MR 截图；建议 3 张叙事：①MR 桌面散片与高亮吸附 ②面板 4×4 拖拽 + 参考图 ③W2 图库（内置 CC0 + 相册照片）与战绩双窗；脚本 mock 仅占位，提交前换真机截图 | Day9 采集，冻结前定稿 |
+| 详情图 `app.detail_images`（1–7 张） | JPG/PNG 精确 2560×1440、单张 ≤5 MB | 至少 1 张真机 MR 截图；建议 3 张叙事：①MR 桌面散片与高亮吸附 ②面板 4×4 拖拽 + 参考图 ③W2 图库（14 张原创场景 + 相册照片）与战绩双窗；脚本 mock 仅占位，提交前换真机截图 | Day9 采集，冻结前定稿 |
 | 实录视频（强烈建议） | MP4 H.264 1080p/1440p、单个 ≤500 MB、最多 3 个；<3 分钟真实实录、前 3 秒无片头、严禁 AI 概念片 | `store/spatialpuzzle-demo.mp4`：前 15 秒固定钩子（MR 散片→射线抓起→格位亮→锁定音触觉→整图）；配乐只用 CC0/自合成 | 缓冲期剪辑，用户本人录屏 |
 | 包内 R1001 图标 | PXRC-Package-R1001 三层 1024 PNG + SDF 深度掩码 + `icon.3d.list/icon.sdf.list`；`layer_0` 内切圆 alpha=255 | `app/src/main/res/drawable/icon_3d_layer_{0,1,2}.png`、`icon_3d_sdf_{0,1,2}.png`、`mipmap-xxxhdpi/ic_spatial_launcher.png`、`values/drawables_3d.xml` | Day1 随壳，Day10 换品牌重生成 |
 | 16 KB 对齐 | `zipalign -c -P 16`；ELF `p_align ≥ 0x4000`；ABI 仅 arm64-v8a | 无自研 `.so`；checker 自动校验 | Day12 release |
@@ -654,7 +688,7 @@ adb logcat -d | grep -E "FATAL EXCEPTION|ANR in|E AndroidRuntime|PlaneTracking|S
 
 ### 14.2 `vibelab.yaml` 关键字段（实现锁定后填真实值，模板从 focusspace-xr 复制改）
 
-- `app.name`：`空间拼图 SpatialPuzzle`（≤50 字符；赛事前缀不放名称）。`app.slogan` ≤80 字符，拟「把你的照片切成拼图，在 MR 桌面或墙面散片拼合；内置 CC0 图，全离线开源。」
+- `app.name`：`空间拼图 SpatialPuzzle`（≤50 字符；赛事前缀不放名称）。`app.slogan` ≤80 字符，拟「把你的照片切成拼图，在 MR 桌面或墙面散片拼合；14 张原创场景图，全离线开源。」
 - `app.description` ≤1000 字符，Markdown 仅允许 H1–H3、加粗、列表、超链接、代码块；若投中国区赛事，首行 `【PICO Space Program 参赛作品】`（前缀精确位置 12-18 对照当期表单/FAQ 复核，矩阵既有口径见 `docs/GAME_MATRIX.md` 第 230 行）；正文覆盖 20 项 MVP、双模式、多窗、三通道、MIT、离线隐私与 CC0 台账。
 - `app.category: game`；`app.tags` 从 `vibelab_rules.json` 官方标签字典选最贴近休闲/益智的键（12-17/提交前对照当期枚举确认）。
 - `version.name: "0.1.0"`；`version.notes` 列首个版本能力、单测/模拟数与 soak 结论；`version.review_notes` 写评审路径（模拟器走面板：启动→选 3×3→拖拽拼完→W2；真机走 MR）。
