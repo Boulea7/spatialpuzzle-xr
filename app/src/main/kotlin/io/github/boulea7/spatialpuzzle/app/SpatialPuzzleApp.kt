@@ -1,6 +1,8 @@
 package io.github.boulea7.spatialpuzzle.app
 
 import android.os.Bundle
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -13,27 +15,32 @@ import com.pico.spatial.ui.foundation.dsl.WindowContainerSize
 import com.pico.spatial.ui.foundation.dsl.WorldScale
 import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
 import com.pico.spatial.ui.platform.resize.ContainerResizeType
+import io.github.boulea7.spatialpuzzle.i18n.PuzzleLocale
+import io.github.boulea7.spatialpuzzle.tokens.PuzzleTheme
 import io.github.boulea7.spatialpuzzle.ui.GalleryWindowSkeleton
 import io.github.boulea7.spatialpuzzle.ui.PuzzleDeskSkeleton
 
 /**
- * SpatialPuzzle 窗口图（WP1 双窗骨架；由
- * [io.github.boulea7.spatialpuzzle.PuzzleApplication] 的 `launch(::spatialPuzzleApp)`
- * 构建，模式与 focusspace/wordspace 已验证基线一致）：
+ * SpatialPuzzle 窗口图（WP1 双窗骨架；WP6 起由进程级 [PuzzleController]
+ * 驱动主题与语言；由 [io.github.boulea7.spatialpuzzle.PuzzleApplication]
+ * 的 `launch { spatialPuzzleApp(this, controller) }` 构建（launch 块以
+ * SpatialAppScope 为接收者，模式与 focusspace/wordspace 已验证基线一致）：
  *
  * 1. [DefaultWindowContainer] —— W1 主拼图桌（Manifest 元数据 MainPlanarWindow，
  *    默认 1280×860dp Planar、材质背景），最小约束 960×640dp（SPEC §5.1），
- *    内容为 [PuzzleDeskSkeleton]；
+ *    内容为 [PuzzleDeskSkeleton]（WP7 替换为真实 PuzzleSurface）；
  * 2. [WindowContainer] id=[PuzzleWindowIds.GALLERY]（`puzzle_gallery`）——
  *    W2 图库战绩窗，760×880dp Planar、Automatic 缩放、Dynamic 世界缩放、
  *    材质背景；运行时由 W1 的「图库」按钮经
  *    `LocalSpatialNavigator.openWindowContainer(GALLERY, GALLERY, Bundle())`
  *    幂等打开（稳定 id 单例），内容为 [GalleryWindowSkeleton]。
  *
- * WP7 在此图接入设置 Subwindow（360dp Right）与 Augment 状态胶囊；WP9 增加
- * MR Stage（SpatialPuzzleRoom，需真机与 SPATIAL_DATA 权限）。
+ * 两个窗口都在 PICO [PicoTheme] 内套 [PuzzleTheme]（三主题色板 +
+ * textScale fontScale + reduceMotion），语言/主题来自控制器唯一 StateFlow。
+ * WP7 在此图接入设置 Subwindow（360dp Right）与 Augment 状态胶囊；
+ * WP9 增加 MR Stage（SpatialPuzzleRoom，需真机与 SPATIAL_DATA 权限）。
  */
-fun spatialPuzzleApp(scope: SpatialAppScope) = with(scope) {
+fun spatialPuzzleApp(scope: SpatialAppScope, controller: PuzzleController) = with(scope) {
     DefaultWindowContainer {
         // WindowContainerScope 的 Modifier.windowConstraints 成员扩展（focusspace
         // Main.kt 同款已验证用法）：W1 任意缩放不得小于 960×640dp。
@@ -45,21 +52,30 @@ fun spatialPuzzleApp(scope: SpatialAppScope) = with(scope) {
             maxHeight = Dp.Infinity,
             maxDepth = Dp.Infinity,
         )
+        val state by controller.uiState.collectAsState()
         PicoTheme {
-            val navigator = LocalSpatialNavigator.current
-            PuzzleDeskSkeleton(
-                onOpenGallery = {
-                    // 稳定 id 单例：重复点击只把同一 W2 带到前台，不新建窗口。
-                    runCatching {
-                        navigator.openWindowContainer(
-                            PuzzleWindowIds.GALLERY,
-                            PuzzleWindowIds.GALLERY,
-                            Bundle(),
+            PuzzleTheme(settings = state.settings) {
+                val navigator = LocalSpatialNavigator.current
+                PuzzleDeskSkeleton(
+                    locale = state.locale.toPuzzleLocale(),
+                    onToggleLocale = {
+                        controller.setLocale(
+                            if (state.locale == LocaleTag.ZH_CN) LocaleTag.EN_US else LocaleTag.ZH_CN,
                         )
-                    }
-                },
-                rootModifier = deskConstraints,
-            )
+                    },
+                    onOpenGallery = {
+                        // 稳定 id 单例：重复点击只把同一 W2 带到前台，不新建窗口。
+                        runCatching {
+                            navigator.openWindowContainer(
+                                PuzzleWindowIds.GALLERY,
+                                PuzzleWindowIds.GALLERY,
+                                Bundle(),
+                            )
+                        }
+                    },
+                    rootModifier = deskConstraints,
+                )
+            }
         }
     }
 
@@ -75,11 +91,18 @@ fun spatialPuzzleApp(scope: SpatialAppScope) = with(scope) {
         worldScale = WorldScale.Dynamic,
         enableMaterialBackground = true,
     ) {
+        val state by controller.uiState.collectAsState()
         PicoTheme {
-            GalleryWindowSkeleton()
+            PuzzleTheme(settings = state.settings) {
+                GalleryWindowSkeleton(locale = state.locale.toPuzzleLocale())
+            }
         }
     }
 }
+
+/** app 层语言标签 → i18n 银行枚举。 */
+private fun LocaleTag.toPuzzleLocale(): PuzzleLocale =
+    if (this == LocaleTag.EN_US) PuzzleLocale.EN_US else PuzzleLocale.ZH_CN
 
 // 窗口尺寸契约（与 PuzzleTokens / Manifest meta 保持一致；集中在此供 DSL 引用）。
 private val PuzzleMainMinWidth = 960.dp

@@ -4,14 +4,19 @@ package io.github.boulea7.spatialpuzzle.i18n
  * SpatialPuzzle 运行时双语文案表（SPEC §4 第 16 项、§5.6）。
  *
  * 所有用户可见字符串都必须经过本表（或 `res/values` 与 `res/values-en`
- * 资源里的 `app_name`）；切换语言只改 [PuzzleLocale] 并重组，不重建 Activity/Stage。
+ * 资源里的 `app_name`）；切换语言只改 [PuzzleLocale] 并重组，不重建
+ * Activity/Stage（WP6 PuzzleController.setLocale 即时换 strings）。
  *
  * 约定：
  * - [PuzzleStrings] 是不可变数据类，带占位符的键用 lambda（占位顺序两语一致）；
+ *   新增 String 字段必须同时在 [PuzzleStringsBank.ZH_CN] 与
+ *   [PuzzleStringsBank.EN_US] 构造（缺键即编译错误），并由
+ *   `I18nCompletenessTest` 钉死非空、键数与「main 源码无表外 CJK 字面量」；
  * - [PuzzleStringsBank.ZH_CN] 为默认中文（与 `res/values/` 默认资源一致），
  *   [PuzzleStringsBank.EN_US] 为英文；
- * - 后续工作包（WP2 领域键、WP6 对局 UI 等）按 SPEC §5.6 与任务卡逐键补齐，
- *   zh/en 键集合必须保持一致（I18nCompletenessTest 后续落地）。
+ * - 键组覆盖 WP2 领域状态机、WP3 裁剪、WP4 战绩/数据、WP5 图库与导入、
+ *   WP6 品牌顶栏/难度/控制条/语义/引导/主题设置，以及 WP7/WP8/WP9 的
+ *   完成卡、确认框、W2 图库战绩窗、设置小节、关于/法律、空错态与 MR 预留键。
  */
 enum class PuzzleLocale(val tag: String, val displayName: String) {
     ZH_CN("zh-CN", "中文"),
@@ -32,7 +37,7 @@ data class PuzzleStrings(
     val galleryTitle: String,
     val gallerySubtitle: String,
 
-    // ---- WP1 骨架占位 ----
+    // ---- WP1 骨架占位（WP7 真实界面替换后部分键保留给空态/徽标） ----
     val deskSkeletonTitle: String,
     val deskSkeletonBody: String,
     val galleryPlaceholderBody: String,
@@ -63,7 +68,7 @@ data class PuzzleStrings(
     val snapLocked: String,
     val pausedHint: String,
 
-    // ---- WP3 裁剪几何（WP6 裁剪屏落地；文案按任务契约钉死） ----
+    // ---- WP3 裁剪几何（裁剪屏落地；文案按任务契约钉死） ----
     /** 裁剪屏标题。 */
     val cropTitle: String,
     /** 裁剪操作提示。 */
@@ -114,7 +119,167 @@ data class PuzzleStrings(
     val pickerUnavailable: String,
     val importing: String,
     val importDone: String,
-)
+
+    // ---- WP6 难度分段 ----
+    val difficultySection: String,
+    val difficultyEasy: String,
+    val difficultyNormal: String,
+    val difficultyHard: String,
+    val gridLabel: String,
+
+    // ---- WP6 控制条 / 语义 / 无障碍 ----
+    val hintA11y: String,
+    val undoA11y: String,
+    val pauseA11y: String,
+    val resumeA11y: String,
+    val restartA11y: String,
+    val referenceA11y: String,
+    val a11yBoard: String,
+    val a11yTray: String,
+    val a11yTimer: String,
+    val a11yProgress: String,
+    val a11yClose: String,
+    val a11yOpenSettings: String,
+    val a11yDifficulty: String,
+    val a11yHintTarget: String,
+    val a11yLocked: String,
+    val pieceStatusTray: String,
+    val pieceStatusBoard: String,
+    val pieceStatusLocked: String,
+    val pieceStatusWrong: String,
+    /**
+     * 碎片语义描述（SPEC §4 第 17 项）：参数为目标行、目标列（0 基）、
+     * 当前行、当前列（-1 表示在托盘/散片）、已本地化状态短语。
+     */
+    val pieceDesc: (targetRow: Int, targetCol: Int, currentRow: Int, currentCol: Int, status: String) -> String,
+
+    // ---- WP6 三步引导 ----
+    val onboardingTitle1: String,
+    val onboardingBody1: String,
+    val onboardingTitle2: String,
+    val onboardingBody2: String,
+    val onboardingTitle3: String,
+    val onboardingBody3: String,
+    val onboardingNext: String,
+    val onboardingStart: String,
+    val onboardingSkip: String,
+    val onboardingGotIt: String,
+
+    // ---- WP7 完成卡 ----
+    val completeCardTitle: String,
+    val completeSaveImage: String,
+    val completeSaveOk: String,
+    val completeSaveFailed: String,
+    val completePlayAgain: String,
+    val completeChangeImage: String,
+    val completeNewRecord: String,
+    val completeViewRecords: String,
+    val completeDifficultyLabel: String,
+    /** 完成统计参数化：(用时 mm:ss 文本, 步数, 提示次数)。 */
+    val completeStats: (timeText: String, moves: Int, hints: Int) -> String,
+
+    // ---- WP7 确认框 ----
+    val confirmNewGameTitle: String,
+    val confirmNewGameBody: String,
+    val confirmRestartTitle: String,
+    val confirmRestartBody: String,
+    val confirmSameSeed: String,
+    val confirmNewSeed: String,
+    val confirmCancel: String,
+    val confirmConfirm: String,
+    val confirmDelete: String,
+
+    // ---- WP7 W2 图库战绩窗 ----
+    val gallerySectionBuiltin: String,
+    val gallerySectionUser: String,
+    val galleryUserEmpty: String,
+    val galleryImportSection: String,
+    val galleryStartPuzzle: String,
+    val galleryChooseDifficulty: String,
+    val galleryBestByGrid: String,
+    val galleryNoBest: String,
+    val galleryDeleteUser: String,
+    val galleryDeleteConfirm: String,
+    val galleryRecordsSection: String,
+
+    // ---- WP7 设置 Subwindow 全部小节 ----
+    val settingsTitle: String,
+    val settingsSectionLanguage: String,
+    val settingsSectionAppearance: String,
+    val settingsSectionFeedback: String,
+    val settingsSectionGameplay: String,
+    val settingsSectionData: String,
+    val settingsSectionAbout: String,
+    val settingsThemeLight: String,
+    val settingsThemeDark: String,
+    val settingsThemeHighContrast: String,
+    val settingsTextScale: String,
+    val settingsTextScaleStandard: String,
+    val settingsTextScaleLarge: String,
+    val settingsTextScaleXLarge: String,
+    val settingsReduceMotion: String,
+    val settingsHaptics: String,
+    val settingsSound: String,
+    val settingsVolume: String,
+    val settingsEdgeStyle: String,
+    val edgeJigsaw: String,
+    val edgeSquare: String,
+    val settingsGhostOpacity: String,
+    val settingsMrPieceSize: String,
+    val settingsAbout: String,
+    val settingsLicense: String,
+    val settingsPrivacy: String,
+    val settingsCredits: String,
+    val settingsVersion: String,
+    val settingsClose: String,
+    val settingsOn: String,
+    val settingsOff: String,
+
+    // ---- 通用空错态 / 操作 ----
+    val stateLoading: String,
+    val retry: String,
+    val back: String,
+    val ok: String,
+    val errorGeneric: String,
+    val toastDismissA11y: String,
+
+    // ---- WP9 MR 房间模式预留键（纯 Kotlin 平面逻辑已在 WP5 之外；真机 Stage 后续包） ----
+    val planeWaiting: String,
+    val planeNone: String,
+    val planeLost: String,
+    val permSpatialNeeded: String,
+    val mrPlaneDesk: String,
+    val mrPlaneWall: String,
+    val mrNextPiece: String,
+    val mrGather: String,
+    val mrExit: String,
+    val mrEntry: String,
+    val mrHudTitle: String,
+    val mrPlaneCount: String,
+    val mrRecovering: String,
+    val mrBackToPanel: String,
+    val mrGatherConfirm: String,
+    val mrPermissionGrant: String,
+) {
+    /** 按图片 id 取当前语言的内置图标题（记录快照同时保存中英两份）。 */
+    fun galleryImageTitle(id: String): String = when (id) {
+        "bricks051" -> galleryTitleBricks051
+        "bricks059" -> galleryTitleBricks059
+        "bricks060" -> galleryTitleBricks060
+        "carpet012" -> galleryTitleCarpet012
+        "fabric004" -> galleryTitleFabric004
+        "diamondplate" -> galleryTitleDiamondplate
+        "galaxy" -> galleryTitleGalaxy
+        "nebula" -> galleryTitleNebula
+        "band" -> galleryTitleBand
+        "day" -> galleryTitleDay
+        "ripple-cyan" -> galleryTitleRippleCyan
+        "wood-rings" -> galleryTitleWoodRings
+        "pine-grid" -> galleryTitlePineGrid
+        "violet-gold-orbit" -> galleryTitleVioletGoldOrbit
+        else -> appName
+    }
+}
 
 object PuzzleStringsBank {
 
@@ -195,6 +360,135 @@ object PuzzleStringsBank {
         pickerUnavailable = "系统选择器未能打开，可从相册分享一张图片",
         importing = "正在导入图片…",
         importDone = "图片已加入图库",
+
+        difficultySection = "难度",
+        difficultyEasy = "轻松 · 3×3",
+        difficultyNormal = "标准 · 4×4",
+        difficultyHard = "挑战 · 5×5",
+        gridLabel = "网格",
+
+        hintA11y = "提示一块未拼好的碎片及其目标格",
+        undoA11y = "撤销最近一次错误放置",
+        pauseA11y = "暂停计时并冻结碎片",
+        resumeA11y = "继续计时",
+        restartA11y = "重新开始本局",
+        referenceA11y = "切换参考图透明度",
+        a11yBoard = "拼图棋盘",
+        a11yTray = "拼片托盘",
+        a11yTimer = "计时",
+        a11yProgress = "拼合进度",
+        a11yClose = "关闭",
+        a11yOpenSettings = "打开设置",
+        a11yDifficulty = "选择难度网格",
+        a11yHintTarget = "提示的目标格",
+        a11yLocked = "已锁定",
+        pieceStatusTray = "在托盘",
+        pieceStatusBoard = "在棋盘上",
+        pieceStatusLocked = "已拼对锁定",
+        pieceStatusWrong = "位置不对",
+        pieceDesc = { targetRow, targetCol, _currentRow, _currentCol, status ->
+            "拼图块：目标第 ${targetRow + 1} 行第 ${targetCol + 1} 列，$status"
+        },
+
+        onboardingTitle1 = "选图与难度",
+        onboardingBody1 = "从 14 张内置 CC0/原创图或你自己的照片开始，选择 3×3、4×4 或 5×5。",
+        onboardingTitle2 = "抓取与吸附",
+        onboardingBody2 = "注视或指向碎片会高亮；捏合或按住拖动，靠近格位会自动吸附。",
+        onboardingTitle3 = "反馈与完成",
+        onboardingBody3 = "拼对会锁定并播放音效与触觉；用提示和参考图辅助，完成后可保存整图。",
+        onboardingNext = "下一步",
+        onboardingStart = "开始拼图",
+        onboardingSkip = "跳过引导",
+        onboardingGotIt = "知道了",
+
+        completeCardTitle = "拼图完成！",
+        completeSaveImage = "保存完成图",
+        completeSaveOk = "完成图已保存到相册 Pictures/SpatialPuzzle",
+        completeSaveFailed = "保存失败，请重试",
+        completePlayAgain = "再拼一张",
+        completeChangeImage = "换张图",
+        completeNewRecord = "新纪录！",
+        completeViewRecords = "查看战绩",
+        completeDifficultyLabel = "难度",
+        completeStats = { timeText, moves, hints -> "用时 $timeText · $moves 步 · 提示 $hints 次" },
+
+        confirmNewGameTitle = "开始新拼图？",
+        confirmNewGameBody = "当前进度已自动保存",
+        confirmRestartTitle = "重新开始？",
+        confirmRestartBody = "重新开始？当前进度会被清除，最佳纪录保留。",
+        confirmSameSeed = "同种子重拼",
+        confirmNewSeed = "换个散法",
+        confirmCancel = "取消",
+        confirmConfirm = "确定",
+        confirmDelete = "删除",
+
+        gallerySectionBuiltin = "内置图库",
+        gallerySectionUser = "我的照片",
+        galleryUserEmpty = "还没有导入照片；用下方入口从相册、文件、分享或 GazeDrop 加入。",
+        galleryImportSection = "导入图片",
+        galleryStartPuzzle = "开始拼图",
+        galleryChooseDifficulty = "选择难度",
+        galleryBestByGrid = "各难度最佳",
+        galleryNoBest = "暂无纪录",
+        galleryDeleteUser = "删除这张图",
+        galleryDeleteConfirm = "从图库删除这张导入图？应用内私有副本将被删除。",
+        galleryRecordsSection = "战绩",
+
+        settingsTitle = "设置",
+        settingsSectionLanguage = "语言",
+        settingsSectionAppearance = "外观与无障碍",
+        settingsSectionFeedback = "音效与触觉",
+        settingsSectionGameplay = "拼图",
+        settingsSectionData = "数据",
+        settingsSectionAbout = "关于",
+        settingsThemeLight = "浅色液态玻璃",
+        settingsThemeDark = "深色",
+        settingsThemeHighContrast = "高对比",
+        settingsTextScale = "文字大小",
+        settingsTextScaleStandard = "标准",
+        settingsTextScaleLarge = "大",
+        settingsTextScaleXLarge = "特大",
+        settingsReduceMotion = "减少动效",
+        settingsHaptics = "触觉反馈",
+        settingsSound = "提示音",
+        settingsVolume = "音量",
+        settingsEdgeStyle = "拼片轮廓",
+        edgeJigsaw = "经典齿边",
+        edgeSquare = "经典方片",
+        settingsGhostOpacity = "参考图不透明度",
+        settingsMrPieceSize = "MR 拼片大小",
+        settingsAbout = "关于 SpatialPuzzle",
+        settingsLicense = "开源许可",
+        settingsPrivacy = "隐私政策",
+        settingsCredits = "素材台账",
+        settingsVersion = "版本",
+        settingsClose = "关闭",
+        settingsOn = "开",
+        settingsOff = "关",
+
+        stateLoading = "加载中…",
+        retry = "重试",
+        back = "返回",
+        ok = "确定",
+        errorGeneric = "出了点问题，请重试",
+        toastDismissA11y = "关闭提示",
+
+        planeWaiting = "缓慢环顾房间，识别桌面或墙面",
+        planeNone = "没找到足够大的平面，请换一张桌子或墙面，或返回面板模式",
+        planeLost = "平面跟踪中断，请看向原来的桌面/墙面",
+        permSpatialNeeded = "需要空间数据权限来识别桌面/墙面；也可以先用面板模式",
+        mrPlaneDesk = "桌面",
+        mrPlaneWall = "墙面",
+        mrNextPiece = "下一块",
+        mrGather = "聚拢散片",
+        mrExit = "退出房间",
+        mrEntry = "在房间里拼",
+        mrHudTitle = "房间拼图",
+        mrPlaneCount = "已识别平面",
+        mrRecovering = "正在恢复平面跟踪…",
+        mrBackToPanel = "返回面板模式",
+        mrGatherConfirm = "把未锁定的散片重新散布到棋盘周围？",
+        mrPermissionGrant = "授予空间数据权限",
     )
 
     val EN_US: PuzzleStrings = PuzzleStrings(
@@ -274,9 +568,138 @@ object PuzzleStringsBank {
         pickerUnavailable = "The system picker could not open; you can share an image from your gallery",
         importing = "Importing image…",
         importDone = "Image added to gallery",
+
+        difficultySection = "Grid size",
+        difficultyEasy = "Easy · 3×3",
+        difficultyNormal = "Standard · 4×4",
+        difficultyHard = "Challenge · 5×5",
+        gridLabel = "Grid",
+
+        hintA11y = "Highlight an unsolved piece and its target cell",
+        undoA11y = "Undo the last wrong placement",
+        pauseA11y = "Pause the timer and freeze pieces",
+        resumeA11y = "Resume the timer",
+        restartA11y = "Restart this puzzle",
+        referenceA11y = "Cycle reference image opacity",
+        a11yBoard = "Puzzle board",
+        a11yTray = "Piece tray",
+        a11yTimer = "Timer",
+        a11yProgress = "Progress",
+        a11yClose = "Close",
+        a11yOpenSettings = "Open settings",
+        a11yDifficulty = "Choose grid size",
+        a11yHintTarget = "Hint target cell",
+        a11yLocked = "Locked",
+        pieceStatusTray = "In tray",
+        pieceStatusBoard = "On board",
+        pieceStatusLocked = "Locked correctly",
+        pieceStatusWrong = "Wrong cell",
+        pieceDesc = { targetRow, targetCol, _currentRow, _currentCol, status ->
+            "Piece: target row ${targetRow + 1}, column ${targetCol + 1}; $status"
+        },
+
+        onboardingTitle1 = "Choose a picture and grid",
+        onboardingBody1 = "Start with one of 14 built-in CC0/original pictures or your own photo, then pick 3×3, 4×4 or 5×5.",
+        onboardingTitle2 = "Grab and snap",
+        onboardingBody2 = "Gaze or point at a piece to highlight it; pinch or press-drag, and it snaps near a cell.",
+        onboardingTitle3 = "Feedback and finish",
+        onboardingBody3 = "Correct pieces lock with sound and haptics; use hints and the reference; save the finished picture.",
+        onboardingNext = "Next",
+        onboardingStart = "Start puzzle",
+        onboardingSkip = "Skip tour",
+        onboardingGotIt = "Got it",
+
+        completeCardTitle = "Puzzle complete!",
+        completeSaveImage = "Save completed image",
+        completeSaveOk = "Saved to Pictures/SpatialPuzzle",
+        completeSaveFailed = "Could not save; please try again",
+        completePlayAgain = "Play again",
+        completeChangeImage = "Change picture",
+        completeNewRecord = "New record!",
+        completeViewRecords = "View records",
+        completeDifficultyLabel = "Grid",
+        completeStats = { timeText, moves, hints -> "Time $timeText · $moves moves · $hints hints" },
+
+        confirmNewGameTitle = "Start a new puzzle?",
+        confirmNewGameBody = "Your current progress is saved automatically",
+        confirmRestartTitle = "Restart?",
+        confirmRestartBody = "Restart? Current progress will be cleared; best records are kept.",
+        confirmSameSeed = "Same seed",
+        confirmNewSeed = "Shuffle again",
+        confirmCancel = "Cancel",
+        confirmConfirm = "Confirm",
+        confirmDelete = "Delete",
+
+        gallerySectionBuiltin = "Built-in library",
+        gallerySectionUser = "My photos",
+        galleryUserEmpty = "No imported photos yet; add one from photos, files, share or the GazeDrop inbox below.",
+        galleryImportSection = "Import pictures",
+        galleryStartPuzzle = "Start puzzle",
+        galleryChooseDifficulty = "Choose grid",
+        galleryBestByGrid = "Best by grid",
+        galleryNoBest = "No records yet",
+        galleryDeleteUser = "Remove this picture",
+        galleryDeleteConfirm = "Remove this imported picture from the gallery? Its private copy will be deleted.",
+        galleryRecordsSection = "Records",
+
+        settingsTitle = "Settings",
+        settingsSectionLanguage = "Language",
+        settingsSectionAppearance = "Appearance & accessibility",
+        settingsSectionFeedback = "Sound & haptics",
+        settingsSectionGameplay = "Puzzle",
+        settingsSectionData = "Data",
+        settingsSectionAbout = "About",
+        settingsThemeLight = "Light liquid glass",
+        settingsThemeDark = "Dark",
+        settingsThemeHighContrast = "High contrast",
+        settingsTextScale = "Text size",
+        settingsTextScaleStandard = "Standard",
+        settingsTextScaleLarge = "Large",
+        settingsTextScaleXLarge = "Extra large",
+        settingsReduceMotion = "Reduce motion",
+        settingsHaptics = "Haptic feedback",
+        settingsSound = "Sound effects",
+        settingsVolume = "Volume",
+        settingsEdgeStyle = "Piece outline",
+        edgeJigsaw = "Classic jigsaw",
+        edgeSquare = "Square pieces",
+        settingsGhostOpacity = "Reference opacity",
+        settingsMrPieceSize = "MR piece size",
+        settingsAbout = "About SpatialPuzzle",
+        settingsLicense = "Open-source licenses",
+        settingsPrivacy = "Privacy policy",
+        settingsCredits = "Asset credits",
+        settingsVersion = "Version",
+        settingsClose = "Close",
+        settingsOn = "On",
+        settingsOff = "Off",
+
+        stateLoading = "Loading…",
+        retry = "Retry",
+        back = "Back",
+        ok = "OK",
+        errorGeneric = "Something went wrong; please try again",
+        toastDismissA11y = "Dismiss message",
+
+        planeWaiting = "Slowly look around the room to find a table or wall",
+        planeNone = "No large enough plane found — try another table or wall, or return to panel mode",
+        planeLost = "Plane tracking lost — look at the original table or wall",
+        permSpatialNeeded = "Spatial data permission is needed to find tables and walls; you can keep using panel mode",
+        mrPlaneDesk = "Tabletop",
+        mrPlaneWall = "Wall",
+        mrNextPiece = "Next piece",
+        mrGather = "Gather pieces",
+        mrExit = "Exit room",
+        mrEntry = "Puzzle in room",
+        mrHudTitle = "Room puzzle",
+        mrPlaneCount = "Planes found",
+        mrRecovering = "Recovering plane tracking…",
+        mrBackToPanel = "Back to panel mode",
+        mrGatherConfirm = "Rescatter unlocked pieces around the board?",
+        mrPermissionGrant = "Grant spatial data permission",
     )
 
-    /** 按语言取文案银行；未知值回退中文（默认语言）。 */
+    /** 按语言标签取文案银行；未知值回退中文（默认语言）。 */
     fun forLocale(locale: PuzzleLocale): PuzzleStrings = when (locale) {
         PuzzleLocale.ZH_CN -> ZH_CN
         PuzzleLocale.EN_US -> EN_US

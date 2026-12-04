@@ -44,7 +44,7 @@ class SkeletonScreenScreenshotTest {
             expectedWidthPx = DESK_WIDTH_PX,
             expectedHeightPx = DESK_HEIGHT_PX,
         ) {
-            PuzzleDeskSkeleton(initialLocale = PuzzleLocale.ZH_CN, onOpenGallery = { })
+            PuzzleDeskSkeleton(locale = PuzzleLocale.ZH_CN, onToggleLocale = { }, onOpenGallery = { })
         }
     }
 
@@ -56,7 +56,7 @@ class SkeletonScreenScreenshotTest {
             expectedWidthPx = DESK_WIDTH_PX,
             expectedHeightPx = DESK_HEIGHT_PX,
         ) {
-            PuzzleDeskSkeleton(initialLocale = PuzzleLocale.EN_US, onOpenGallery = { })
+            PuzzleDeskSkeleton(locale = PuzzleLocale.EN_US, onToggleLocale = { }, onOpenGallery = { })
         }
     }
 
@@ -68,7 +68,7 @@ class SkeletonScreenScreenshotTest {
             expectedWidthPx = GALLERY_WIDTH_PX,
             expectedHeightPx = GALLERY_HEIGHT_PX,
         ) {
-            GalleryWindowSkeleton(initialLocale = PuzzleLocale.ZH_CN)
+            GalleryWindowSkeleton(locale = PuzzleLocale.ZH_CN)
         }
     }
 
@@ -80,7 +80,7 @@ class SkeletonScreenScreenshotTest {
             expectedWidthPx = GALLERY_WIDTH_PX,
             expectedHeightPx = GALLERY_HEIGHT_PX,
         ) {
-            GalleryWindowSkeleton(initialLocale = PuzzleLocale.EN_US)
+            GalleryWindowSkeleton(locale = PuzzleLocale.EN_US)
         }
     }
 

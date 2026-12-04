@@ -34,16 +34,16 @@ import io.github.boulea7.spatialpuzzle.tokens.PuzzleTokens
  * WP4/WP7 起这里替换为真实内容：14 张内置 CC0/原创图网格、用户图片索引、
  * Photo Picker / SAF / 分享 / GazeDrop 四个导入入口、每图每难度最佳纪录与
  * 最近对局。WP1 先交付与 W1 同一令牌/双语体系的本地化占位结构与品牌图形，
- * 并由 Roborazzi 截图测试渲染真实 Compose 树。
+ * 并由 Roborazzi 截图测试渲染真实 Compose 树。WP6 起语言由控制器注入。
  *
- * @param initialLocale 截图测试可注入英文首帧；生产默认中文。
+ * @param locale 当前语言（生产来自 PuzzleController.uiState；截图测试可注入）。
  */
 @Composable
 fun GalleryWindowSkeleton(
-    initialLocale: PuzzleLocale = PuzzleLocale.ZH_CN,
+    locale: PuzzleLocale = PuzzleLocale.ZH_CN,
     rootModifier: Modifier = Modifier,
 ) {
-    val strings = PuzzleStringsBank.forLocale(initialLocale)
+    val strings = PuzzleStringsBank.forLocale(locale)
 
     Box(
         modifier = rootModifier

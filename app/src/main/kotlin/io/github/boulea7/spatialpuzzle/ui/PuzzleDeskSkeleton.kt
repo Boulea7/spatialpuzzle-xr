@@ -14,10 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,22 +40,25 @@ import io.github.boulea7.spatialpuzzle.tokens.PuzzleTokens
  * (PuzzleWindowIds.GALLERY, …)`，见 `app/SpatialPuzzleApp.kt`）、中/EN 本地
  * 切换与本地化占位卡（含 3×3 棋盘预览）。
  *
- * WP6 起占位卡替换为真实 `PuzzleSurface`（棋盘 + 托盘 + 拖拽），顶栏按钮
- * 扩展为提示/撤销/暂停/重开/参考图控制条；所有按钮保持 PICO design 控件、
+ * WP6 起语言由进程级 PuzzleController 的 StateFlow 驱动（[locale] 入参，
+ * [onToggleLocale] 发 setLocale），骨架不再持有本地语言状态；WP7 起占位卡
+ * 替换为真实 `PuzzleSurface`（棋盘 + 托盘 + 拖拽），顶栏按钮扩展为
+ * 提示/撤销/暂停/重开/参考图控制条；所有按钮保持 PICO design 控件、
  * ≥60dp 热区与键盘/手柄焦点等价。
  *
- * @param initialLocale 截图测试可注入英文首帧；生产默认中文，按钮在本地切换。
+ * @param locale 当前语言（生产来自 PuzzleController.uiState；截图测试可注入）。
+ * @param onToggleLocale 中/EN 切换（生产接 controller.setLocale；JVM 截图传空）。
  * @param onOpenGallery 打开 W2 图库战绩窗（生产接线 Spatial navigator；JVM 截图传空 lambda）。
  * @param rootModifier 由 Spatial 容器作用域提供 `Modifier.windowConstraints(960×640)`；
  *        JVM 截图默认 [Modifier]。
  */
 @Composable
 fun PuzzleDeskSkeleton(
-    initialLocale: PuzzleLocale = PuzzleLocale.ZH_CN,
+    locale: PuzzleLocale = PuzzleLocale.ZH_CN,
+    onToggleLocale: () -> Unit = {},
     onOpenGallery: () -> Unit = {},
     rootModifier: Modifier = Modifier,
 ) {
-    var locale by remember { mutableStateOf(initialLocale) }
     val strings = PuzzleStringsBank.forLocale(locale)
 
     Box(
@@ -106,11 +105,10 @@ fun PuzzleDeskSkeleton(
                     )
                 }
 
-                // 中/EN 本地切换：PICO Button 自带焦点/手柄/键盘等价通道。
+                // 中/EN 切换：PICO Button 自带焦点/手柄/键盘等价通道；
+                // WP6 起接 PuzzleController.setLocale，即时换 strings 不重建 Activity。
                 Button(
-                    onClick = {
-                        locale = if (locale == PuzzleLocale.ZH_CN) PuzzleLocale.EN_US else PuzzleLocale.ZH_CN
-                    },
+                    onClick = onToggleLocale,
                     modifier = Modifier
                         .height(PuzzleTokens.HitTargetMin)
                         .border(

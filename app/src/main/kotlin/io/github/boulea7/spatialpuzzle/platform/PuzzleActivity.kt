@@ -12,6 +12,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.IntentCompat
 import io.github.boulea7.spatialpuzzle.app.LocaleTag
+import io.github.boulea7.spatialpuzzle.app.PuzzleController
 import io.github.boulea7.spatialpuzzle.data.GalleryUserIndexStore
 import io.github.boulea7.spatialpuzzle.data.ImportOutcome
 import io.github.boulea7.spatialpuzzle.data.ImportService
@@ -177,9 +178,14 @@ class PuzzleActivity : SpatialLaunchActivity() {
     private fun registerBackCallback() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
         val callback = OnBackInvokedCallback {
-            // WP6: 交给 PuzzleController.shared.handleBack()（返回优先级路由）；
-            // 当前骨架无内层路由，系统返回直接结束 Activity。
-            finish()
+            // WP6 返回优先级路由（SPEC §5.5）：完成卡 → 确认卡 → 设置 → 引导 →
+            // W2 图库窗 → 根层未消费时 finish（Spatial 宿主保留窗口状态）。
+            val handled = if (PuzzleController.isSharedInitialized) {
+                runCatching { PuzzleController.shared.handleBack() }.getOrDefault(false)
+            } else {
+                false
+            }
+            if (!handled) finish()
         }
         backCallback = callback
         onBackInvokedDispatcher.registerOnBackInvokedCallback(
