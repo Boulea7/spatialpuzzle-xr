@@ -175,3 +175,28 @@ configurations.all {
         exclude("androidx.compose.foundation", "foundation")
     }
 }
+
+// WP7/WP8 真实对局台 / 图库 / 设置 / 引导截图：渲染 PuzzleDesk 等真实 Compose
+// 树并把 real-*.png 直接写入 store/screens/（商店素材管线取帧源）。
+// 用法：
+//   JAVA_HOME=... ANDROID_HOME=... ./gradlew --offline :app:recordPuzzleScreens
+tasks.register<Test>("recordPuzzleScreens") {
+    group = "store"
+    description = "Render the real Puzzle desk/crop/complete (and WP8 gallery/settings/onboarding/capsule) screens into store/screens/real-*.png."
+    val unitTest = tasks.named("testDebugUnitTest").get() as Test
+    testClassesDirs = unitTest.testClassesDirs
+    classpath = unitTest.classpath
+    workingDir = project.projectDir
+    useJUnit()
+    filter {
+        includeTestsMatching("io.github.boulea7.spatialpuzzle.screenshot.*")
+    }
+    systemProperty("store.screens.dir", rootProject.file("store/screens").absolutePath)
+    jvmArgs("-Xmx2048m", "-Dfile.encoding=UTF-8")
+    testLogging {
+        events(org.gradle.api.tasks.testing.logging.TestLogEvent.PASSED,
+            org.gradle.api.tasks.testing.logging.TestLogEvent.FAILED,
+            org.gradle.api.tasks.testing.logging.TestLogEvent.SKIPPED)
+        showStandardStreams = true
+    }
+}

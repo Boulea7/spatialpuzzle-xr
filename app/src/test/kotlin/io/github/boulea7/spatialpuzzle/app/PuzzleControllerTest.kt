@@ -111,6 +111,53 @@ class PuzzleControllerTest {
     }
 
     @Test
+    fun fullGrid3ClosedLoopLocksAllNineAndCompletes() {
+        // WP7 验收明确要求的 3×3 控制器闭环：与 4×4 主序列同一通道
+        // （startNewGame → Start → 逐片 onKeyboardPlace 目标格），
+        // 验证 9 片全部锁定、相位 COMPLETED、完成结算与战绩落盘。
+        val bundle = tempFolder.newControllerBundle(
+            clock = MutableClock(20_000L),
+            seedSource = FixedSeedSource(777L),
+        )
+        val c = bundle.controller
+        val clock = bundle.clock
+
+        c.startNewGame(SelectedImage.Builtin("pine-grid"), n = 3, seed = 777L)
+        assertEquals(3, c.uiState.value.game!!.config.gridN)
+
+        clock.advance(500L)
+        c.handleIntent(PuzzleIntent.Start)
+
+        val targets = c.uiState.value.game!!.pieces.map { it.id to Cell(it.targetRow, it.targetCol) }
+        assertEquals(9, targets.size)
+        targets.forEach { (pieceId, cell) ->
+            clock.advance(700L)
+            c.onKeyboardPlace(pieceId, cell)
+        }
+
+        val state = c.uiState.value
+        val game = state.game!!
+        assertEquals(Phase.COMPLETED, game.phase)
+        assertEquals(9, game.lockedCount)
+        assertEquals(9, game.pieces.count { it.locked })
+        assertEquals(9, game.moves)
+        assertNotNull(state.completion)
+        assertEquals(3, state.completion!!.record.gridN)
+        assertEquals(777L, state.completion.record.seed)
+        // Start@20500，第 9 片放置于 20500 + 9*700 = 26800 → 活跃 6300ms。
+        assertEquals(6_300L, state.completion.record.elapsedMs)
+        assertEquals(1, state.records.completedCount)
+        assertEquals(9, bundle.haptics.locks)
+        assertEquals(1, bundle.haptics.completes)
+
+        c.flushNow()
+        val reloaded = bundle.saveStore.load()
+        assertNotNull(reloaded)
+        assertEquals("COMPLETED", reloaded!!.phase)
+        assertEquals(3, reloaded.gridN)
+    }
+
+    @Test
     fun wrongCellOnlySnapsWithoutLockThenCorrectLocks() {
         val bundle = tempFolder.newControllerBundle(clock = MutableClock(0L))
         val c = bundle.controller

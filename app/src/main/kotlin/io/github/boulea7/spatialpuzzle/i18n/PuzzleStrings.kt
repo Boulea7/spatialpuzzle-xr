@@ -164,6 +164,28 @@ data class PuzzleStrings(
     val onboardingStart: String,
     val onboardingSkip: String,
     val onboardingGotIt: String,
+    /** WP7 S0 首启一行可关闭提示条（WP8 三步卡落地前的轻量引导）。 */
+    val onboardingHint: String,
+
+    // ---- WP7 W1 对局台补充键 ----
+    /** 参考图四态循环标签（对应 ghostOpacity 0 / 0.15 / 0.25 / 0.35）。 */
+    val referenceOff: String,
+    val referenceLow: String,
+    val referenceMid: String,
+    val referenceHigh: String,
+    /** 暂停覆盖卡标题。 */
+    val pauseTitle: String,
+    /** 按下提示后给出的可执行说明（SPEC §5.6 hint_used）。 */
+    val hintUsed: String,
+    /** 顶栏设置按钮的文字标签（图标按钮同时带 contentDescription）。 */
+    val settingsButton: String,
+    /** 无对局（首次启动且尚未选图）时 W1 的空态卡。 */
+    val deskNoGameTitle: String,
+    val deskNoGameBody: String,
+    /** 裁剪屏滑块的无障碍标签。 */
+    val cropSliderA11y: String,
+    /** 裁剪框的无障碍描述。 */
+    val cropFrameA11y: String,
 
     // ---- WP7 完成卡 ----
     val completeCardTitle: String,
@@ -400,6 +422,19 @@ object PuzzleStringsBank {
         onboardingStart = "开始拼图",
         onboardingSkip = "跳过引导",
         onboardingGotIt = "知道了",
+        onboardingHint = "拖动碎片靠近格位会自动吸附，拼对即锁定；点右上角可打开图库与设置。",
+
+        referenceOff = "参考图 关",
+        referenceLow = "参考图 淡",
+        referenceMid = "参考图 中",
+        referenceHigh = "参考图 浓",
+        pauseTitle = "已暂停",
+        hintUsed = "提示：橙色高亮的碎片与目标格是一对，3 秒后消失。",
+        settingsButton = "设置",
+        deskNoGameTitle = "从图库选一张照片开始",
+        deskNoGameBody = "打开图库，选择 14 张内置原创 / CC0 图片或导入自己的照片，再选 3×3、4×4 或 5×5。",
+        cropSliderA11y = "裁剪框大小滑块",
+        cropFrameA11y = "正方形裁剪框，可拖动调整位置",
 
         completeCardTitle = "拼图完成！",
         completeSaveImage = "保存完成图",
@@ -608,6 +643,19 @@ object PuzzleStringsBank {
         onboardingStart = "Start puzzle",
         onboardingSkip = "Skip tour",
         onboardingGotIt = "Got it",
+        onboardingHint = "Drag a piece near a cell to snap; correct pieces lock. Use the top-right buttons for gallery and settings.",
+
+        referenceOff = "Reference off",
+        referenceLow = "Reference low",
+        referenceMid = "Reference mid",
+        referenceHigh = "Reference high",
+        pauseTitle = "Paused",
+        hintUsed = "Hint: the orange piece and its target cell are a pair; the mark fades after 3 seconds.",
+        settingsButton = "Settings",
+        deskNoGameTitle = "Pick a picture from the gallery",
+        deskNoGameBody = "Open the gallery to choose one of 14 original/CC0 pictures or import your own photo, then pick 3×3, 4×4 or 5×5.",
+        cropSliderA11y = "Crop frame size slider",
+        cropFrameA11y = "Square crop frame; drag to move",
 
         completeCardTitle = "Puzzle complete!",
         completeSaveImage = "Save completed image",

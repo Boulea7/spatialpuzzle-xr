@@ -504,6 +504,51 @@ class PuzzleController(
     fun resumeGame() = handleIntent(PuzzleIntent.Resume)
     fun restart(seed: Long? = null) = handleIntent(PuzzleIntent.Restart(seed))
 
+    /** 重开确认卡「同种子重拼」：保留当前种子与齿边表，只复位局内状态。 */
+    fun restartSameSeed() {
+        val seed = game?.config?.seed
+        handleIntent(PuzzleIntent.Restart(seed))
+    }
+
+    /** 重开确认卡「换个散法」：用注入种子源取新种子重建洗牌/齿边。 */
+    fun restartNewSeed() {
+        handleIntent(PuzzleIntent.Restart(seedSource.nextSeed()))
+    }
+
+    /**
+     * 指针越过 touch slop 后才调用的抓起入口（SPEC §5.3.2）：走唯一意图通道；
+     * 仅当 reducer 真正接受 Grab（PLAYING/READY、未并发抓取、片未锁定）时
+     * 触发抓起音效/触觉端口。纯点击不调用本方法，因此不计数、不反馈。
+     */
+    fun onPointerGrab(pieceId: String) {
+        handleIntent(PuzzleIntent.Grab(pieceId))
+        if (uiState.value.game?.grabbedPieceId == pieceId) {
+            sound.grab()
+            haptics.grab()
+        }
+    }
+
+    /**
+     * 完成卡「再拼一张」：同一图片、同一难度，用注入种子源取新种子重开
+     * （完成层与 completion 由 [startNewGame] 清空）。
+     */
+    fun playAgainNewSeed() {
+        val img = image ?: return
+        val n = game?.config?.gridN ?: settings.lastGridN
+        startNewGame(img, n, seed = seedSource.nextSeed())
+    }
+
+    /**
+     * 完成卡「换张图 / 查看战绩」：收起完成卡与 COMPLETE 返回层，回到已完成的
+     * 对局台（整盘锁定态保留在画布上）；随后 UI 打开 W2 图库窗。
+     */
+    fun dismissCompletion() {
+        if (completion == null && overlay != BackOverlay.COMPLETE) return
+        completion = null
+        overlay = BackOverlay.NONE
+        publish()
+    }
+
     // ------------------------------------------------------------- events
 
     private fun handleEvent(event: PuzzleEvent, nowMs: Long) {
@@ -594,7 +639,19 @@ class PuzzleController(
             onboardingSeen = settings.onboardingSeen,
             galleryOpen = galleryOpen,
             hintRemainingMs = hintRemaining,
+            elapsedMs = game?.let { currentElapsedMs(it, now) } ?: 0L,
         )
+    }
+
+    /**
+     * 实时活跃计时：PLAYING 把当前 RUNNING 区间（[PuzzleState.startedAtMs] 起）
+     * 结算进 [PuzzleState.elapsedActiveMs]；其余相位直接取已结算值
+     * （PAUSED 已在 Pause 意图结算，COMPLETED 在完成时结算）。
+     */
+    private fun currentElapsedMs(g: PuzzleState, nowMs: Long): Long = when (g.phase) {
+        Phase.PLAYING -> g.elapsedActiveMs +
+            (nowMs - (g.startedAtMs ?: nowMs)).coerceAtLeast(0L)
+        else -> g.elapsedActiveMs
     }
 
     private fun publish() {

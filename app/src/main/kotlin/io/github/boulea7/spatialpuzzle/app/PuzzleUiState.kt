@@ -40,6 +40,11 @@ data class PuzzleUiState(
     val galleryOpen: Boolean,
     /** 提示高亮剩余毫秒（250ms tick 驱动倒计时；0 表示无有效提示）。 */
     val hintRemainingMs: Long = 0L,
+    /**
+     * 当前对局的实时活跃计时（毫秒）：PLAYING 时把当前 RUNNING 区间结算进来，
+     * PAUSED/READY/COMPLETED 取状态机已结算值。控制条直接渲染，无需自己持钟。
+     */
+    val elapsedMs: Long = 0L,
 )
 
 /** 当前选中的图片：14 张内置图之一，或用户导入的私有图片条目。 */
