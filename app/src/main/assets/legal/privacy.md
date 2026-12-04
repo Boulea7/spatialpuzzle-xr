@@ -1,10 +1,10 @@
 # 空间拼图 SpatialPuzzle 隐私政策
 
-- 版本：v0.1（脚手架基线，随首个公开版本定稿）
-- 生效日期：2026-12-04（占位，正式发布前由发行主体核对）
-- 发行主体：`{{发行主体}}`
-- 联系邮箱：`{{联系邮箱}}`
-- 隐私政策网址：`{{隐私政策网址}}`
+- 版本：v0.1.0
+- 生效日期：2026-12-04
+- 发行主体：Boulea7（GitHub 账号 Boulea7，开源项目作者）
+- 联系方式：GitHub Issues https://github.com/Boulea7/spatialpuzzle-xr/issues
+- 隐私政策网址：https://github.com/Boulea7/spatialpuzzle-xr/blob/main/PRIVACY.md
 
 本政策说明「空间拼图 SpatialPuzzle」（包名 `io.github.boulea7.spatialpuzzle`，
 以下简称“本应用”）如何处理你的数据。本应用是一款**离线可用、无账号、无数据收集**
@@ -65,12 +65,10 @@
   已主动保存到系统相册 `Pictures/SpatialPuzzle/` 的完成图需在系统相册中自行删除。
 - **权限撤回**：面板模式不申请运行时权限；未来 MR 模式的空间数据权限可在系统设置
   中随时撤回，撤回后面板模式功能不受影响。
-- 如对本政策或数据处理有疑问，可通过 `{{联系邮箱}}` 联系发行主体
-  `{{发行主体}}`，或在 GitHub 仓库 Issues 中反馈（仓库地址见应用内“关于”与
-  README）。
+- 如对本政策或数据处理有疑问，请在 GitHub 仓库 Issues
+  https://github.com/Boulea7/spatialpuzzle-xr/issues 中反馈（提交时请勿附带个人敏感信息）。
 
 ## 6. 政策更新
 
 本政策可能随功能包（例如 MR 房间模式引入 `SPATIAL_DATA` 运行时权限）更新；
-更新后会在仓库与商店页面公布新版本与生效日期。占位符 `{{发行主体}}`、
-`{{联系邮箱}}`、`{{隐私政策网址}}` 将在正式提交商店前由发行主体替换为真实信息。
+更新后会在仓库与商店页面公布新版本与生效日期。

@@ -8,7 +8,7 @@
 > 开源许可：产品代码与 `tools/` 脚本整体 **MIT**；当前 14 张内置场景图全部为本项目 Pillow 脚本原创（MIT），音效为 8 条 Kenney CC0 OGG + 1 条原创 MIT 合成 WAV；PICO Spatial SDK 为专有 EULA 依赖，Gradle 拉取、不随仓再分发二进制。
 > 节奏定位：RANKING §4 把 SpatialPuzzle 排在**第三波（2027 Q1 起）**，不占用 2026-12-19 中国区冲刺人力（第一波为 WordSpace/TraceSpace/FocusSpace/Neon Coaster）；本规格按可立即扇出实现的完整建造文档写，建议开工窗口为 12-19 后或与 PhotoSpace 切片并行；参赛主窗口为全球 Devpost 赛区 **2027-02-01 12:00 PT** 截止（官方模拟器 + `pico-cli` 可评审，面板模式保证模拟器可玩）与 Vibe Lab 长期在架（赛程事实见 `docs/CONTESTS_AND_AWARDS.md` 第 15–16 行）。
 > 干净室纪律：只依据公开商店数据、公开评论归纳、官方文档与本机已核验的 MIT/CC0 资产做独立实现；不反编译商业 APK，不复制任何对标应用的代码、素材、图标、文案或名称。对标产品名仅出现在第 1 章功能对比与第 17 章来源中；产品自身内容库、代码、资源、文案、商店物料不得出现任何第三方游戏/影视 IP 名称、角色与美术（门禁见第 4 章第 19 项）。
-> 占位符约定：发行主体、联系邮箱、隐私政策网址等只有用户知道的信息，全文用 `{{发行主体}}`、`{{联系邮箱}}`、`{{隐私政策网址}}` 占位，提交前由用户替换；本文件不含任何个人姓名、手机号、住址、邮箱、设备序列号、IP 或凭据。
+> 发布信息约定：发行主体为 GitHub 作者 Boulea7，联系方式为公开 GitHub Issues，隐私政策网址为仓库 `PRIVACY.md` 的 GitHub 链接；本文件不含手机号、住址、邮箱、设备序列号、IP 或凭据。
 
 ---
 
@@ -427,7 +427,7 @@ Kenney CC0 OGG（见 §6.1）。图库后续扩展可继续新增原创场景或
 | meta `pico.spatial.use_experimental_api=1`、R1001 `icon.3d.list/icon.sdf.list` | Spatial SDK 6.3.4 多窗/Stage DSL 与 PXRC 图标 | — |
 | `android:allowBackup="false"`、`configChanges` 全配置、`launchMode=singleTask` | 数据不进云备份；配置变化不重建 | — |
 
-`PRIVACY.md` 用简体中文写、可正常打开，结构对齐 `~/Developer/Personal/focusspace-xr/PRIVACY.md` 与 `tracespace-xr/PRIVACY.md`：核心承诺（无网络/无账号/无收集/图片仅本地/开源可审计）、数据项与用途、权限逐项说明、第三方共享（无；PICO Spatial SDK 与 AndroidX 是平台/基础库）、查询删除途径（应用内清除 + 卸载）、联系邮箱 `{{联系邮箱}}`、隐私政策网址 `{{隐私政策网址}}`、生效日期与版本、发行主体 `{{发行主体}}`；商店隐私问卷口径一致。
+`PRIVACY.md` 用简体中文写、可正常打开，结构对齐 `~/Developer/Personal/focusspace-xr/PRIVACY.md` 与 `tracespace-xr/PRIVACY.md`：核心承诺（无网络/无账号/无收集/图片仅本地/开源可审计）、数据项与用途、权限逐项说明、第三方共享（无；PICO Spatial SDK 与 AndroidX 是平台/基础库）、查询删除途径（应用内清除 + 卸载）、联系邮箱 `联系方式`、隐私政策网址 `隐私政策网址`、生效日期与版本、发行主体 `发行主体`；商店隐私问卷口径一致。
 
 ---
 
@@ -448,7 +448,7 @@ Kenney CC0 OGG（见 §6.1）。图库后续扩展可继续新增原创场景或
 
 ```
 spatialpuzzle-xr/
-├── LICENSE                         # MIT（Copyright (c) 2026 {{发行主体}}/Boulea7，建仓时按用户身份定）
+├── LICENSE                         # MIT（Copyright (c) 2026 发行主体/Boulea7，建仓时按用户身份定）
 ├── THIRD_PARTY_NOTICES.md          # tracing-table MIT 内核版权、AndroidX/Kotlin/JUnit、PICO SDK EULA、原创 MIT 图与 CC0/MIT 音
 ├── ASSET_CREDITS.md                # 14 张内置图 + 音效逐条台账
 ├── README.md / PRIVACY.md / vibelab.yaml
@@ -665,7 +665,7 @@ adb logcat -d | grep -E "FATAL EXCEPTION|ANR in|E AndroidRuntime|PlaneTracking|S
 - [ ] 飞行模式全流程可用；`dumpsys package` 权限与 7.4 一致（面板零权限、MR 仅 SPATIAL_DATA）；无 INTERNET。
 - [ ] `ASSET_CREDITS.md` 与实际图音文件一一对应，许可全部 CC0-1.0/MIT/自有；THIRD_PARTY_NOTICES 含 tracing-table MIT 来源 commit。
 - [ ] 30 分钟真机 soak 报告满足第 12 章全部通过标准；APK 仅 arm64-v8a、16 KB 对齐、R1001 三层图标通过 vibelab_check。
-- [ ] 商店物料按第 14 章齐备；隐私政策含 `{{发行主体}}`/`{{联系邮箱}}`/`{{隐私政策网址}}` 占位替换后的真实信息；提交由用户本人执行。
+- [ ] 商店物料按第 14 章齐备；隐私政策含 `发行主体`/`联系方式`/`隐私政策网址` 占位替换后的真实信息；提交由用户本人执行。
 
 ---
 
@@ -684,7 +684,7 @@ adb logcat -d | grep -E "FATAL EXCEPTION|ANR in|E AndroidRuntime|PlaneTracking|S
 | 实录视频（强烈建议） | MP4 H.264 1080p/1440p、单个 ≤500 MB、最多 3 个；<3 分钟真实实录、前 3 秒无片头、严禁 AI 概念片 | `store/spatialpuzzle-demo.mp4`：前 15 秒固定钩子（MR 散片→射线抓起→格位亮→锁定音触觉→整图）；配乐只用 CC0/自合成 | 缓冲期剪辑，用户本人录屏 |
 | 包内 R1001 图标 | PXRC-Package-R1001 三层 1024 PNG + SDF 深度掩码 + `icon.3d.list/icon.sdf.list`；`layer_0` 内切圆 alpha=255 | `app/src/main/res/drawable/icon_3d_layer_{0,1,2}.png`、`icon_3d_sdf_{0,1,2}.png`、`mipmap-xxxhdpi/ic_spatial_launcher.png`、`values/drawables_3d.xml` | Day1 随壳，Day10 换品牌重生成 |
 | 16 KB 对齐 | `zipalign -c -P 16`；ELF `p_align ≥ 0x4000`；ABI 仅 arm64-v8a | 无自研 `.so`；checker 自动校验 | Day12 release |
-| 简体中文隐私政策 | 可正常打开、与详情页一致；含处理目的/方式/范围、权限、第三方共享、查询删除撤回、联系方式 | `PRIVACY.md`（§7.4 口径），发布前替换 `{{发行主体}}`、`{{联系邮箱}}`、`{{隐私政策网址}}` | Day12 定稿 |
+| 简体中文隐私政策 | 可正常打开、与详情页一致；含处理目的/方式/范围、权限、第三方共享、查询删除撤回、联系方式 | `PRIVACY.md`（§7.4 口径），发布前替换 `发行主体`、`联系方式`、`隐私政策网址` | Day12 定稿 |
 
 ### 14.2 `vibelab.yaml` 关键字段（实现锁定后填真实值，模板从 focusspace-xr 复制改）
 
@@ -718,7 +718,7 @@ adb logcat -d | grep -E "FATAL EXCEPTION|ANR in|E AndroidRuntime|PlaneTracking|S
 | R9 | 子代理扇出实现把状态机写成 UI 状态、纯逻辑被 Android 依赖污染，测试无法 JVM 跑 | 中 | 中 | 第 8.3 分层硬约束：domain 零 Android import（CI 加 grep/依赖检查）；任务卡按第 11 章测试类拆分，先写状态机与测试再写 UI；合并前全量单测 + 模拟 + 门禁，关键路径主代理评审 |
 | R10 | 30 分钟佩戴热/疲劳或 MR 内容范围过大引发眩晕 | 中 | 中 | 内容限平面 1.2 m 内、坐姿可玩、无相机运动、减动效降级；soak 采热/帧；MR 会话建议 ≤15 分钟；团队佩戴记录 SSQ 主观反馈（待实测） |
 | R11 | 评审环境无 Space Pro（Devpost 模拟器/视频评审），MR 卖点不可见 | 中 | 中 | 面板模式在模拟器与桌面构建完整可通关（评审路径写进 review_notes）；实录视频前 15 秒 MR 钩子；README 写清三通道与构建；全球赛区模拟器路径由 pico-cli 验证（`docs/CONTESTS_AND_AWARDS.md` 第 16 行） |
-| R12 | 品牌/商店信息占位符未替换、隐私政策与问卷口径不一致、物料尺寸返工 | 低 | 中 | 第 14 章物料规格与 yaml 字段清单；`{{发行主体}}`/`{{联系邮箱}}`/`{{隐私政策网址}}` 在提交检查单中列为必替换项；复用 focusspace 已过校验的物料脚本与 vibelab_check |
+| R12 | 品牌/商店信息占位符未替换、隐私政策与问卷口径不一致、物料尺寸返工 | 低 | 中 | 第 14 章物料规格与 yaml 字段清单；`发行主体`/`联系方式`/`隐私政策网址` 在提交检查单中列为必替换项；复用 focusspace 已过校验的物料脚本与 vibelab_check |
 
 ---
 
