@@ -95,7 +95,7 @@ POSTER_TITLE = "把照片拼回房间"
 POSTER_BADGE = "PICO SPACE PROGRAM · 开源参赛"
 POSTER_TITLE_EN = "Piece your photos back into the room"
 POSTER_SUBTITLE = (
-    "把自己的照片或 14 张原创 / CC0 图片切成 3×3、4×4、5×5，"
+    "把自己的照片或 14 张原创手绘场景切成 3×3、4×4、5×5，"
     "在 PICO 空间面板里拖拽吸附、对位锁定；图库战绩、设置与三步引导齐备，"
     "全程离线、零运行时权限、MIT 开源。"
 )
@@ -425,13 +425,21 @@ def render_poster(desk_shot: Image.Image) -> Image.Image:
     draw_center(d, (badge_box[0] + badge_box[2]) / 2, 145, POSTER_BADGE, bf, WHITE)
 
     # Hero title — 158px glyphs (~11% of the 1440px height, well above the 6% bar).
-    d.text((lx - 6, 226), POSTER_TITLE, font=font(158, 700), fill=INK)
-    # Brand accent bar under the title.
-    pill(d, (lx + 4, 408, lx + 360, 422), fill=BLUE, radius=7)
-    pill(d, (lx + 372, 408, lx + 470, 422), fill=GOLD, radius=7)
+    # Place the accent underline from the measured ink bottom so the strokes sit
+    # clearly BELOW the glyphs with clearance (never crossing the title shapes).
+    title_font = font(158, 700)
+    title_x, title_y = lx - 6, 214
+    title_box = d.textbbox((title_x, title_y), POSTER_TITLE, font=title_font)
+    d.text((title_x, title_y), POSTER_TITLE, font=title_font, fill=INK)
+    bar_y = title_box[3] + 26
+    # Brand accent bars under the title (blue + gold), below the ink edge.
+    pill(d, (lx + 4, bar_y, lx + 360, bar_y + 14), fill=BLUE, radius=7)
+    pill(d, (lx + 372, bar_y, lx + 470, bar_y + 14), fill=GOLD, radius=7)
 
-    d.text((lx, 452), POSTER_TITLE_EN, font=font(54, 700), fill=BLUE_DEEP)
-    draw_wrapped(d, lx, 548, POSTER_SUBTITLE, font(38, 400), INK2, max_width=1080, line_gap=14)
+    en_y = bar_y + 42
+    d.text((lx, en_y), POSTER_TITLE_EN, font=font(54, 700), fill=BLUE_DEEP)
+    draw_wrapped(d, lx, en_y + 88, POSTER_SUBTITLE, font(38, 400), INK2,
+                 max_width=1080, line_gap=14)
 
     # Feature chips.
     cf = font(30, 600)
@@ -462,8 +470,13 @@ def render_poster(desk_shot: Image.Image) -> Image.Image:
     cw, _ = text_size(d, POSTER_CAPTION, cap_f)
     cap_w = int(cw + 64)
     cap_box = (frame_box[0], 1046, frame_box[0] + cap_w, 1118)
-    pill(d, cap_box, fill=INK + (238,), radius=36)
-    draw_center(d, (cap_box[0] + cap_box[2]) / 2, 1083, POSTER_CAPTION, cap_f, (251, 247, 239))
+    # White-glass / blue caption pill: no near-black fill or border anywhere in
+    # the store art; the pill uses the same glass gradient + blue hairline as
+    # the feature chrome and deep-blue text.
+    gradient_pill(canvas, cap_box, 36, WHITE, (232, 240, 255))
+    composite_layer(canvas, lambda dd: dd.rounded_rectangle(
+        cap_box, radius=36, outline=BLUE + (150,), width=2))
+    draw_center(d, (cap_box[0] + cap_box[2]) / 2, 1083, POSTER_CAPTION, cap_f, BLUE_DEEP)
 
     # Bottom-right quadrant (x>1500, y>1180) is intentionally left as the
     # platform safe area; no text or frame lands there.
@@ -513,8 +526,8 @@ def render_detail_2(gallery_shot: Image.Image) -> Image.Image:
     detail_header(canvas, 2, "图库与战绩", "Gallery & records — 14 pictures, best marks, imports")
 
     cards = [
-        (BLUE, "14 张内置图库",
-         "10 张 CC0 外部纹理与 4 张原创生成图随 APK 分发；卡片标题随中 / 英语言即时切换。"),
+        (BLUE, "14 张原创场景图库",
+         "14 张 Pillow 手绘场景（日落群山、夜城、灯塔、狐狸、太空、曼陀罗、锦鲤、气球、雪屋、猫、机器人等）随 APK 分发；卡片标题随中 / 英语言即时切换。"),
         (GREEN, "每图三难度最佳",
          "3×3 / 4×4 / 5×5 分别记录最佳用时与最少步数，卡片直接显示如「4×4 04:12 · 21 步」。"),
         (ORANGE, "我的照片四入口",
