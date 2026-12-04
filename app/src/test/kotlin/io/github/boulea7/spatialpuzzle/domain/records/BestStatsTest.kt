@@ -30,8 +30,8 @@ class BestStatsTest {
         moves = moves,
         hintsUsed = hints,
         completedAtEpochMs = completedAt,
-        titleZh = "红砖墙",
-        titleEn = "Brick wall",
+        titleZh = "日落群山",
+        titleEn = "Sunset Mountains",
     )
 
     @Test

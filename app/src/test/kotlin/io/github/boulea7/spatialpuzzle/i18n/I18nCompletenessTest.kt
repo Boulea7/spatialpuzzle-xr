@@ -64,31 +64,32 @@ class I18nCompletenessTest {
         val zh = PuzzleStringsBank.ZH_CN
         val en = PuzzleStringsBank.EN_US
         val pairs = listOf(
-            zh.galleryTitleBricks051 to en.galleryTitleBricks051,
-            zh.galleryTitleBricks059 to en.galleryTitleBricks059,
-            zh.galleryTitleBricks060 to en.galleryTitleBricks060,
-            zh.galleryTitleCarpet012 to en.galleryTitleCarpet012,
-            zh.galleryTitleFabric004 to en.galleryTitleFabric004,
-            zh.galleryTitleDiamondplate to en.galleryTitleDiamondplate,
-            zh.galleryTitleGalaxy to en.galleryTitleGalaxy,
-            zh.galleryTitleNebula to en.galleryTitleNebula,
-            zh.galleryTitleBand to en.galleryTitleBand,
-            zh.galleryTitleDay to en.galleryTitleDay,
-            zh.galleryTitleRippleCyan to en.galleryTitleRippleCyan,
-            zh.galleryTitleWoodRings to en.galleryTitleWoodRings,
-            zh.galleryTitlePineGrid to en.galleryTitlePineGrid,
-            zh.galleryTitleVioletGoldOrbit to en.galleryTitleVioletGoldOrbit,
+            zh.galleryTitleSunsetMountains to en.galleryTitleSunsetMountains,
+            zh.galleryTitleNightCity to en.galleryTitleNightCity,
+            zh.galleryTitleOceanLighthouse to en.galleryTitleOceanLighthouse,
+            zh.galleryTitleForestFox to en.galleryTitleForestFox,
+            zh.galleryTitleDesertCactus to en.galleryTitleDesertCactus,
+            zh.galleryTitleSpacePlanets to en.galleryTitleSpacePlanets,
+            zh.galleryTitleMandala to en.galleryTitleMandala,
+            zh.galleryTitleKoiPond to en.galleryTitleKoiPond,
+            zh.galleryTitleBalloons to en.galleryTitleBalloons,
+            zh.galleryTitleSnowCabin to en.galleryTitleSnowCabin,
+            zh.galleryTitleColorField to en.galleryTitleColorField,
+            zh.galleryTitleFlowerMeadow to en.galleryTitleFlowerMeadow,
+            zh.galleryTitleGingerCat to en.galleryTitleGingerCat,
+            zh.galleryTitleLittleRobot to en.galleryTitleLittleRobot,
         )
+        assertEquals(14, pairs.size)
         pairs.forEach { (z, e) ->
             assertTrue("zh title blank", z.isNotBlank())
             assertTrue("en title blank", e.isNotBlank())
             // 英文标题不得含 CJK。
             assertFalseCjk(e)
         }
-        assertEquals("红砖墙纹理", zh.galleryImageTitle("bricks051"))
-        assertEquals("Red Brick Wall", en.galleryImageTitle("bricks051"))
-        assertEquals("紫金星轨", zh.galleryImageTitle("violet-gold-orbit"))
-        assertEquals("Violet Gold Orbits", en.galleryImageTitle("violet-gold-orbit"))
+        assertEquals("日落群山", zh.galleryImageTitle("sunset-mountains"))
+        assertEquals("Sunset Mountains", en.galleryImageTitle("sunset-mountains"))
+        assertEquals("小机器人", zh.galleryImageTitle("little-robot"))
+        assertEquals("Little Robot", en.galleryImageTitle("little-robot"))
 
         listOf(
             zh.importFromPhotos, zh.importFromFiles, zh.importFromShare, zh.importGazedrop,
@@ -98,6 +99,22 @@ class I18nCompletenessTest {
             en.importFromPhotos, en.importFromFiles, en.importFromShare, en.importGazedrop,
             en.gazedropEmpty, en.imageUnreadable, en.pickerUnavailable, en.importing, en.importDone,
         ).forEach { assertFalseCjk(it) }
+    }
+
+    @Test
+    fun galleryTitleBankMatchesPackedManifestForEveryId() {
+        // The 14 scene titles must be identical across gallery.json and the
+        // bilingual string bank that the gallery UI actually renders.
+        val manifest = io.github.boulea7.spatialpuzzle.data.GalleryManifestParser
+            .parse(io.github.boulea7.spatialpuzzle.data.GalleryAssetPaths.galleryJson()
+                .readText(Charsets.UTF_8))
+        assertEquals(14, manifest.images.size)
+        val zh = PuzzleStringsBank.ZH_CN
+        val en = PuzzleStringsBank.EN_US
+        manifest.images.forEach { image ->
+            assertEquals("zh title drift for ${image.id}", image.titleZh, zh.galleryImageTitle(image.id))
+            assertEquals("en title drift for ${image.id}", image.titleEn, en.galleryImageTitle(image.id))
+        }
     }
 
     @Test

@@ -10,9 +10,12 @@ SpatialPuzzle（空间拼图，包名 `io.github.boulea7.spatialpuzzle`）由 Bo
 ## 1. 本项目许可证
 
 - 产品 Kotlin/Compose 代码、`tools/` 下脚本（含 `tools/gen_puzzle_art.py`、
-  `tools/build_gallery.py`、`tools/make_icon.py` 等）、原创生成图片
-  （`app/src/main/assets/gallery/ripple-cyan.jpg`、`wood-rings.jpg`、
-  `pine-grid.jpg`、`violet-gold-orbit.jpg`）：**MIT License, Copyright (c) 2026 Boulea7**。
+  `tools/build_gallery.py`、`tools/make_icon.py`、`tools/gen_puzzle_audio.py`
+  等）、14 张原创场景图片（`app/src/main/assets/gallery/<id>.jpg`：
+  sunset-mountains、night-city、ocean-lighthouse、forest-fox、desert-cactus、
+  space-planets、mandala、koi-pond、balloons、snow-cabin、color-field、
+  flower-meadow、ginger-cat、little-robot）与合成音效 `complete_arpeggio.wav`：
+  **MIT License, Copyright (c) 2026 Boulea7**。
 
 ## 2. 平台与开源依赖
 
@@ -50,13 +53,17 @@ org.json（JSON-java）许可证声明：`https://github.com/stleary/JSON-java/b
 
 ## 4. 内置图片与音频素材
 
-- 10 张 CC0-1.0 图片（6 张 ambientCG 材质 + 4 张 Kenney Skyboxes Space 天空盒）
-  的逐文件台账、原始 URL、复制日期（2026-12-04）与修改说明见
-  **`ASSET_CREDITS.md`**。CC0 1.0 法律文本：
+- 当前打包的 **14 张内置图片全部为本项目原创 Pillow 场景插画（MIT）**，
+  逐图标题、画面与生成函数见 `legal/credits.md` 与仓根 `ASSET_CREDITS.md`；
+  图片由 `tools/gen_puzzle_art.py` 固定种子生成、`tools/build_gallery.py`
+  归一为 1536×1536 JPEG q85。
+- 首个构建版本曾打包 10 张 CC0-1.0 纹理（6 张 ambientCG 材质 + 4 张 Kenney
+  Skyboxes Space 天空盒），因无缝纹理不适合拼图已整体替换；其来源 URL 与
+  CC0 台账保留在 `ASSET_CREDITS.md` 历史说明中。CC0 1.0 法律文本：
   `https://creativecommons.org/publicdomain/zero/1.0/legalcode`。
-- 4 张原创生成图片为 MIT（见第 1 节与 `ASSET_CREDITS.md`）。
-- 音频素材（Kenney CC0 OGG 与/或 `tools/gen_puzzle_audio.py` 自合成 WAV）
-  将在音频工作包追加到 `ASSET_CREDITS.md` 与本文件。
+- 音频素材：8 条 Kenney **CC0-1.0** OGG（Interface Sounds / Impact Sounds）
+  加 1 条本项目 `tools/gen_puzzle_audio.py` 合成的 MIT WAV 完成琶音；
+  逐文件台账见 `ASSET_CREDITS.md`「音频素材」表。
 - 本应用不内置任何第三方游戏/影视 IP 的名称、角色、美术或音效。
 
 ## 5. 字体

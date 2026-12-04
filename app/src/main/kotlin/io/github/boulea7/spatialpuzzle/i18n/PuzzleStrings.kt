@@ -97,20 +97,20 @@ data class PuzzleStrings(
     val clearDataDone: String,
 
     // ---- WP5 内置图库 14 张图片中性标题（与 assets/gallery/gallery.json 一致） ----
-    val galleryTitleBricks051: String,
-    val galleryTitleBricks059: String,
-    val galleryTitleBricks060: String,
-    val galleryTitleCarpet012: String,
-    val galleryTitleFabric004: String,
-    val galleryTitleDiamondplate: String,
-    val galleryTitleGalaxy: String,
-    val galleryTitleNebula: String,
-    val galleryTitleBand: String,
-    val galleryTitleDay: String,
-    val galleryTitleRippleCyan: String,
-    val galleryTitleWoodRings: String,
-    val galleryTitlePineGrid: String,
-    val galleryTitleVioletGoldOrbit: String,
+    val galleryTitleSunsetMountains: String,
+    val galleryTitleNightCity: String,
+    val galleryTitleOceanLighthouse: String,
+    val galleryTitleForestFox: String,
+    val galleryTitleDesertCactus: String,
+    val galleryTitleSpacePlanets: String,
+    val galleryTitleMandala: String,
+    val galleryTitleKoiPond: String,
+    val galleryTitleBalloons: String,
+    val galleryTitleSnowCabin: String,
+    val galleryTitleColorField: String,
+    val galleryTitleFlowerMeadow: String,
+    val galleryTitleGingerCat: String,
+    val galleryTitleLittleRobot: String,
 
     // ---- WP5 四通道本地导入（Photo Picker / SAF / 分享 / GazeDrop） ----
     val importFromPhotos: String,
@@ -292,22 +292,22 @@ data class PuzzleStrings(
     val mrGatherConfirm: String,
     val mrPermissionGrant: String,
 ) {
-    /** 按图片 id 取当前语言的内置图标题（记录快照同时保存中英两份）。 */
+    /** 按图片 id 取当前语言的内置图标题（14 张原创场景；记录快照同时保存中英两份）。 */
     fun galleryImageTitle(id: String): String = when (id) {
-        "bricks051" -> galleryTitleBricks051
-        "bricks059" -> galleryTitleBricks059
-        "bricks060" -> galleryTitleBricks060
-        "carpet012" -> galleryTitleCarpet012
-        "fabric004" -> galleryTitleFabric004
-        "diamondplate" -> galleryTitleDiamondplate
-        "galaxy" -> galleryTitleGalaxy
-        "nebula" -> galleryTitleNebula
-        "band" -> galleryTitleBand
-        "day" -> galleryTitleDay
-        "ripple-cyan" -> galleryTitleRippleCyan
-        "wood-rings" -> galleryTitleWoodRings
-        "pine-grid" -> galleryTitlePineGrid
-        "violet-gold-orbit" -> galleryTitleVioletGoldOrbit
+        "sunset-mountains" -> galleryTitleSunsetMountains
+        "night-city" -> galleryTitleNightCity
+        "ocean-lighthouse" -> galleryTitleOceanLighthouse
+        "forest-fox" -> galleryTitleForestFox
+        "desert-cactus" -> galleryTitleDesertCactus
+        "space-planets" -> galleryTitleSpacePlanets
+        "mandala" -> galleryTitleMandala
+        "koi-pond" -> galleryTitleKoiPond
+        "balloons" -> galleryTitleBalloons
+        "snow-cabin" -> galleryTitleSnowCabin
+        "color-field" -> galleryTitleColorField
+        "flower-meadow" -> galleryTitleFlowerMeadow
+        "ginger-cat" -> galleryTitleGingerCat
+        "little-robot" -> galleryTitleLittleRobot
         else -> appName
     }
 }
@@ -369,20 +369,20 @@ object PuzzleStringsBank {
         clearDataConfirm = "将删除存档、战绩与导入图片（设置保留），确定？",
         clearDataDone = "已清除全部数据",
 
-        galleryTitleBricks051 = "红砖墙纹理",
-        galleryTitleBricks059 = "暖褐砖墙",
-        galleryTitleBricks060 = "灰调砖墙",
-        galleryTitleCarpet012 = "编织地毯",
-        galleryTitleFabric004 = "织物纹理",
-        galleryTitleDiamondplate = "花纹钢板",
-        galleryTitleGalaxy = "银河星野",
-        galleryTitleNebula = "彩色星云",
-        galleryTitleBand = "星带",
-        galleryTitleDay = "晴空云带",
-        galleryTitleRippleCyan = "青蓝波纹",
-        galleryTitleWoodRings = "暖木年轮",
-        galleryTitlePineGrid = "松绿方格",
-        galleryTitleVioletGoldOrbit = "紫金星轨",
+        galleryTitleSunsetMountains = "日落群山",
+        galleryTitleNightCity = "夜城灯火",
+        galleryTitleOceanLighthouse = "海港灯塔",
+        galleryTitleForestFox = "林间狐狸",
+        galleryTitleDesertCactus = "沙漠星夜",
+        galleryTitleSpacePlanets = "星际行星",
+        galleryTitleMandala = "几何曼陀罗",
+        galleryTitleKoiPond = "锦鲤池塘",
+        galleryTitleBalloons = "热气球田野",
+        galleryTitleSnowCabin = "雪夜小屋",
+        galleryTitleColorField = "抽象色场",
+        galleryTitleFlowerMeadow = "繁花野地",
+        galleryTitleGingerCat = "橘猫",
+        galleryTitleLittleRobot = "小机器人",
 
         importFromPhotos = "从相册选择",
         importFromFiles = "从文件选择",
@@ -425,7 +425,7 @@ object PuzzleStringsBank {
         },
 
         onboardingTitle1 = "选图与难度",
-        onboardingBody1 = "从 14 张内置 CC0/原创图或你自己的照片开始，选择 3×3、4×4 或 5×5。",
+        onboardingBody1 = "从 14 张原创场景图（日落群山、夜城灯火、林间狐狸、小机器人等）或你自己的照片开始，选择 3×3、4×4 或 5×5。",
         onboardingTitle2 = "抓取与吸附",
         onboardingBody2 = "注视或指向碎片会高亮；捏合或按住拖动，靠近格位会自动吸附。",
         onboardingTitle3 = "反馈与完成",
@@ -595,20 +595,20 @@ object PuzzleStringsBank {
         clearDataConfirm = "This deletes saves, records and imported images; settings are kept. Continue?",
         clearDataDone = "All data cleared",
 
-        galleryTitleBricks051 = "Red Brick Wall",
-        galleryTitleBricks059 = "Warm Brown Bricks",
-        galleryTitleBricks060 = "Grey Bricks",
-        galleryTitleCarpet012 = "Woven Carpet",
-        galleryTitleFabric004 = "Fabric Weave",
-        galleryTitleDiamondplate = "Diamond Plate",
-        galleryTitleGalaxy = "Galaxy Field",
-        galleryTitleNebula = "Color Nebula",
-        galleryTitleBand = "Star Band",
-        galleryTitleDay = "Day Sky",
-        galleryTitleRippleCyan = "Cyan Ripples",
-        galleryTitleWoodRings = "Warm Wood Rings",
-        galleryTitlePineGrid = "Pine Grid",
-        galleryTitleVioletGoldOrbit = "Violet Gold Orbits",
+        galleryTitleSunsetMountains = "Sunset Mountains",
+        galleryTitleNightCity = "Night City",
+        galleryTitleOceanLighthouse = "Lighthouse Bay",
+        galleryTitleForestFox = "Forest Fox",
+        galleryTitleDesertCactus = "Desert Cactus",
+        galleryTitleSpacePlanets = "Planet Voyage",
+        galleryTitleMandala = "Geometric Mandala",
+        galleryTitleKoiPond = "Koi Pond",
+        galleryTitleBalloons = "Balloon Fields",
+        galleryTitleSnowCabin = "Snow Cabin",
+        galleryTitleColorField = "Colour Field",
+        galleryTitleFlowerMeadow = "Flower Meadow",
+        galleryTitleGingerCat = "Ginger Cat",
+        galleryTitleLittleRobot = "Little Robot",
 
         importFromPhotos = "Choose from photos",
         importFromFiles = "Choose from files",
@@ -651,7 +651,7 @@ object PuzzleStringsBank {
         },
 
         onboardingTitle1 = "Choose a picture and grid",
-        onboardingBody1 = "Start with one of 14 built-in CC0/original pictures or your own photo, then pick 3×3, 4×4 or 5×5.",
+        onboardingBody1 = "Start with one of the 14 original scene pictures (Sunset Mountains, Night City, Forest Fox, Little Robot and more) or your own photo, then pick 3×3, 4×4 or 5×5.",
         onboardingTitle2 = "Grab and snap",
         onboardingBody2 = "Gaze or point at a piece to highlight it; pinch or press-drag, and it snaps near a cell.",
         onboardingTitle3 = "Feedback and finish",

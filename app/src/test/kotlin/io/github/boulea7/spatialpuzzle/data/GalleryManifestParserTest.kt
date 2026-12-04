@@ -18,12 +18,13 @@ class GalleryManifestParserTest {
     fun parsesRealGalleryJsonWith14Entries() {
         val manifest = GalleryManifestParser.parse(realJson)
         assertEquals(14, manifest.images.size)
-        // 任务契约钉死的 14 个 id 与顺序。
+        // 图库修订后钉死的 14 个原创场景 id 与顺序（tools/gen_puzzle_art.py）。
         assertEquals(
             listOf(
-                "bricks051", "bricks059", "bricks060", "carpet012", "fabric004",
-                "diamondplate", "galaxy", "nebula", "band", "day",
-                "ripple-cyan", "wood-rings", "pine-grid", "violet-gold-orbit",
+                "sunset-mountains", "night-city", "ocean-lighthouse", "forest-fox",
+                "desert-cactus", "space-planets", "mandala", "koi-pond",
+                "balloons", "snow-cabin", "color-field", "flower-meadow",
+                "ginger-cat", "little-robot",
             ),
             manifest.images.map { it.id },
         )
@@ -45,9 +46,10 @@ class GalleryManifestParserTest {
                 image.license == "CC0-1.0" || image.license == "MIT",
             )
         }
-        // 10 张外部 CC0 + 4 张原创 MIT 的构成与 SPEC §3.3 一致。
-        assertEquals(10, manifest.images.count { it.license == "CC0-1.0" })
-        assertEquals(4, manifest.images.count { it.license == "MIT" })
+        // 视觉评审后图库整体替换为 14 张仓内脚本原创场景（MIT）；
+        // CC0 纹理不再打包（来源台账保留在 ASSET_CREDITS 历史说明中）。
+        assertEquals(0, manifest.images.count { it.license == "CC0-1.0" })
+        assertEquals(14, manifest.images.count { it.license == "MIT" })
     }
 
     @Test
@@ -64,10 +66,12 @@ class GalleryManifestParserTest {
     }
 
     @Test
-    fun bricks051SeedRecommendationMatchesSpecExample() {
-        // SPEC §7.2 的 puzzleId 示例使用 bricks051 + 4×4 + seed 88213。
+    fun sunsetMountainsSeedRecommendationMatchesFixedFirstSeed() {
+        // 首图 sunset-mountains 沿用 WP5 钉死的固定种子 88213
+        // （PuzzleControllerTestFactory.FIXED_SEED 与截图夹具同一口径）。
         val manifest = GalleryManifestParser.parse(realJson)
-        assertEquals(88213L, manifest.requireById("bricks051").seedRecommendation)
+        assertEquals(88213L, manifest.requireById("sunset-mountains").seedRecommendation)
+        assertEquals(88226L, manifest.requireById("little-robot").seedRecommendation)
     }
 
     @Test

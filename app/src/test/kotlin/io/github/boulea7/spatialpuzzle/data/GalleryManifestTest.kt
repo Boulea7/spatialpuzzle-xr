@@ -70,6 +70,23 @@ class GalleryManifestTest {
     }
 
     @Test
+    fun totalPictureAssetsStayUnderEightMebibytes() {
+        // APK size budget for the whole bundled picture library (store review
+        // requirement: JPEG/WebP total picture assets <= 8 MiB).
+        val total = manifest.images.sumOf { image -> File(galleryDir, image.file).length() }
+        assertTrue("gallery total $total bytes must be <= 8 MiB", total <= 8L * 1024 * 1024)
+    }
+
+    @Test
+    fun allPackagedPicturesAreOriginalMitScenes() {
+        manifest.images.forEach { image ->
+            assertEquals("${image.id} must be the project's own MIT scene", "MIT", image.license)
+            assertTrue("${image.id} source must name the committed generator",
+                image.source.contains("tools/gen_puzzle_art.py"))
+        }
+    }
+
+    @Test
     fun assetCreditsRegistersEveryId() {
         assertTrue("ASSET_CREDITS.md must exist and be non-blank", credits.isNotBlank())
         manifest.images.forEach { image ->
@@ -88,8 +105,9 @@ class GalleryManifestTest {
     }
 
     @Test
-    fun creditLedgerListsSourceUrlsForCc0Images() {
-        // 10 张 CC0 图的原始来源域名必须在台账中出现。
+    fun creditLedgerPreservesRetiredCc0SourceProvenance() {
+        // The first build shipped 10 CC0 textures that were replaced by the 14
+        // original scenes; the ledger keeps their source URLs for provenance.
         assertTrue(credits.contains("ambientcg.com"))
         assertTrue(credits.contains("kenney.nl/assets/skyboxes-space"))
     }

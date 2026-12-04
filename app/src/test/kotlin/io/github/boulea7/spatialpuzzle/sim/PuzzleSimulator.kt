@@ -386,7 +386,7 @@ class AutoPlayer(
         val n = state.config.gridN
         completedByN[n] = (completedByN[n] ?: 0) + 1
         val record = PuzzleRecord(
-            puzzleId = "builtin-bricks051-$n-seed-${state.config.seed}",
+            puzzleId = "builtin-sunset-mountains-$n-seed-${state.config.seed}",
             imageKey = IMAGE_KEY,
             gridN = n,
             seed = state.config.seed,
@@ -394,8 +394,8 @@ class AutoPlayer(
             moves = state.moves,
             hintsUsed = state.hintsUsed,
             completedAtEpochMs = clock.now,
-            titleZh = "红砖墙纹理",
-            titleEn = "Red Brick Wall",
+            titleZh = "日落群山",
+            titleEn = "Sunset Mountains",
         )
         val persisted = recordsStore.appendRecord(record)
         recordsPersisted = persisted.size
@@ -430,11 +430,11 @@ class AutoPlayer(
         val g = state
         return PuzzleSaveDto(
             updatedAtEpochMs = clock.now,
-            puzzleId = "builtin-bricks051-${g.config.gridN}-seed-${g.config.seed}",
+            puzzleId = "builtin-sunset-mountains-${g.config.gridN}-seed-${g.config.seed}",
             imageKind = "builtin",
-            imageId = "bricks051",
-            titleZh = "红砖墙纹理",
-            titleEn = "Red Brick Wall",
+            imageId = "sunset-mountains",
+            titleZh = "日落群山",
+            titleEn = "Sunset Mountains",
             crop = listOf(0.0, 0.0, 1.0, 1.0),
             gridN = g.config.gridN,
             seed = g.config.seed,
@@ -545,7 +545,7 @@ class AutoPlayer(
         const val SOAK_DURATION_MS: Long = SIM_MINUTES * 60_000L
         const val WALL_LIMIT_MS: Long = 60_000L
 
-        const val IMAGE_KEY: String = "builtin:bricks051"
+        const val IMAGE_KEY: String = "builtin:sunset-mountains"
         val ROTATION: List<Int> = listOf(3, 4, 5)
         /** 前 6 局保护计划：3/4/5 各两次正常通关，保证配额与覆盖。 */
         val PROTECTED_PLAN: List<Int> = listOf(3, 4, 5, 3, 4, 5)

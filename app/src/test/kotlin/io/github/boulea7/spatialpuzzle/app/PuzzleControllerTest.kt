@@ -19,7 +19,7 @@ import java.io.File
 /**
  * WP6 单一控制器测试（任务契约）：TemporaryFolder + MutableClock +
  * InMemorySettingsStore + Fake 端口 + 直接执行器。覆盖：
- * - bricks051 / 4×4 / 固定 seed 完整通关 → COMPLETED、records 1 条、best 正确、
+ * - sunset-mountains / 4×4 / 固定 seed 完整通关 → COMPLETED、records 1 条、best 正确、
  *   FakeHaptic 收 16 次 lock + 1 次 complete、FakeSound 锁定/吸附计数；
  * - 错误格只 snap 不 lock，再放正确格锁定；
  * - Pause 后大 tick 不增 elapsed；
@@ -35,12 +35,12 @@ class PuzzleControllerTest {
     val tempFolder = TemporaryFolder()
 
     @Test
-    fun fullBricks051Grid4FixedSeedCompletesAndRecords() {
+    fun fullSunsetMountainsGrid4FixedSeedCompletesAndRecords() {
         val bundle = tempFolder.newControllerBundle()
         val c = bundle.controller
         val clock = bundle.clock
 
-        c.startNewGame(SelectedImage.Builtin("bricks051"), n = 4, seed = PuzzleControllerTestFactory.FIXED_SEED)
+        c.startNewGame(SelectedImage.Builtin("sunset-mountains"), n = 4, seed = PuzzleControllerTestFactory.FIXED_SEED)
         var state = c.uiState.value
         assertEquals(LocaleTag.ZH_CN, state.locale)
         assertEquals("空间拼图", state.strings.appName)
@@ -49,7 +49,7 @@ class PuzzleControllerTest {
         assertEquals(Phase.READY, game0!!.phase)
         assertEquals(16, game0.pieces.size)
         assertEquals(88213L, game0.config.seed)
-        assertEquals(SelectedImage.Builtin("bricks051"), state.image)
+        assertEquals(SelectedImage.Builtin("sunset-mountains"), state.image)
 
         // t=11000 显式 Start（READY 首次 Grab 也会自动 Start，这里走 Start 契约）。
         clock.advance(1_000L)
@@ -75,21 +75,21 @@ class PuzzleControllerTest {
         assertTrue(completion!!.isNewTime)
         assertTrue(completion.isNewMoves)
         val record = completion.record
-        assertEquals("builtin-bricks051-4-seed-88213", record.puzzleId)
-        assertEquals("builtin:bricks051", record.imageKey)
+        assertEquals("builtin-sunset-mountains-4-seed-88213", record.puzzleId)
+        assertEquals("builtin:sunset-mountains", record.imageKey)
         assertEquals(4, record.gridN)
         assertEquals(88213L, record.seed)
         // Start@11000，第 16 片@27000 → 活跃 16000ms。
         assertEquals(16_000L, record.elapsedMs)
         assertEquals(16, record.moves)
-        assertEquals("红砖墙纹理", record.titleZh)
-        assertEquals("Red Brick Wall", record.titleEn)
+        assertEquals("日落群山", record.titleZh)
+        assertEquals("Sunset Mountains", record.titleEn)
         assertEquals(27_000L, record.completedAtEpochMs)
 
         // 战绩仓库 1 条 + 聚合 best（时间/步数）。
         val stored = bundle.recordsStore.load()
         assertEquals(1, stored.size)
-        val key = recordKey("builtin:bricks051", 4)
+        val key = recordKey("builtin:sunset-mountains", 4)
         assertEquals(BestEntry(bestTimeMs = 16_000L, bestMoves = 16), state.records.best[key])
         assertEquals(1, state.records.completedCount)
 
@@ -107,7 +107,7 @@ class PuzzleControllerTest {
         assertNotNull(reloaded)
         assertEquals("COMPLETED", reloaded!!.phase)
         assertEquals(16, reloaded.pieces.size)
-        assertEquals("builtin-bricks051-4-seed-88213", reloaded.puzzleId)
+        assertEquals("builtin-sunset-mountains-4-seed-88213", reloaded.puzzleId)
     }
 
     @Test
@@ -122,7 +122,7 @@ class PuzzleControllerTest {
         val c = bundle.controller
         val clock = bundle.clock
 
-        c.startNewGame(SelectedImage.Builtin("pine-grid"), n = 3, seed = 777L)
+        c.startNewGame(SelectedImage.Builtin("forest-fox"), n = 3, seed = 777L)
         assertEquals(3, c.uiState.value.game!!.config.gridN)
 
         clock.advance(500L)
@@ -161,7 +161,7 @@ class PuzzleControllerTest {
     fun wrongCellOnlySnapsWithoutLockThenCorrectLocks() {
         val bundle = tempFolder.newControllerBundle(clock = MutableClock(0L))
         val c = bundle.controller
-        c.startNewGame(SelectedImage.Builtin("galaxy"), n = 3, seed = 1L)
+        c.startNewGame(SelectedImage.Builtin("space-planets"), n = 3, seed = 1L)
         c.handleIntent(PuzzleIntent.Start)
 
         // 片 0-0 的目标是 (0,0)；放到错误格 (1,1)：吸附但不锁定。
@@ -192,7 +192,7 @@ class PuzzleControllerTest {
         val bundle = tempFolder.newControllerBundle(clock = MutableClock(0L))
         val c = bundle.controller
         val clock = bundle.clock
-        c.startNewGame(SelectedImage.Builtin("bricks051"), n = 3, seed = 2L)
+        c.startNewGame(SelectedImage.Builtin("sunset-mountains"), n = 3, seed = 2L)
         c.handleIntent(PuzzleIntent.Start)
 
         clock.advance(5_000L)
@@ -253,7 +253,7 @@ class PuzzleControllerTest {
         File(dir, "puzzle-records.json").writeText("[]")
         File(dir, "gallery-user.json").writeText("[]")
         File(dir, "images/user-abc/source.jpg").apply { parentFile!!.mkdirs(); writeBytes(ByteArray(16)) }
-        File(dir, "cache/builtin-bricks051-4-88213/0-0.png").apply { parentFile!!.mkdirs(); writeBytes(ByteArray(16)) }
+        File(dir, "cache/builtin-sunset-mountains-4-88213/0-0.png").apply { parentFile!!.mkdirs(); writeBytes(ByteArray(16)) }
         // 设置在 SettingsStore（生产为 shared_prefs/spatialpuzzle_settings.xml，不在 spatialpuzzle/ 下）。
         c.setLocale(LocaleTag.EN_US)
 
@@ -286,11 +286,11 @@ class PuzzleControllerTest {
             pieces.map { it.id }, 5L,
         )
         val dto = io.github.boulea7.spatialpuzzle.data.PuzzleSaveDto(
-            puzzleId = "builtin-bricks051-3-seed-5",
+            puzzleId = "builtin-sunset-mountains-3-seed-5",
             imageKind = "builtin",
-            imageId = "bricks051",
-            titleZh = "红砖墙纹理",
-            titleEn = "Red Brick Wall",
+            imageId = "sunset-mountains",
+            titleZh = "日落群山",
+            titleEn = "Sunset Mountains",
             gridN = 3,
             seed = 5L,
             phase = "PLAYING",
@@ -313,7 +313,7 @@ class PuzzleControllerTest {
         assertEquals(3, state.game.config.gridN)
         assertEquals(5L, state.game.config.seed)
         assertEquals(7, state.game.moves)
-        assertEquals(SelectedImage.Builtin("bricks051"), state.image)
+        assertEquals(SelectedImage.Builtin("sunset-mountains"), state.image)
         // 暂停戳被补为当前时钟，恢复时不会把离线时间计入。
         assertEquals(9_999L, state.game.pausedAtEpochMs)
     }
@@ -321,7 +321,7 @@ class PuzzleControllerTest {
     @Test
     fun startNewGameWithNullSeedUsesInjectedSeedSource() {
         val bundle = tempFolder.newControllerBundle(seedSource = FixedSeedSource(4242L))
-        bundle.controller.startNewGame(SelectedImage.Builtin("pine-grid"), n = 3)
+        bundle.controller.startNewGame(SelectedImage.Builtin("forest-fox"), n = 3)
         assertEquals(4242L, bundle.controller.uiState.value.game!!.config.seed)
     }
 

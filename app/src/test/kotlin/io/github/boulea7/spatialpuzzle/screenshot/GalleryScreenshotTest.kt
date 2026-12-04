@@ -68,7 +68,7 @@ class GalleryScreenshotTest {
                     onClose = {},
                     onLaunchImport = { true },
                     enableBackHandler = false,
-                    initialSelected = SelectedImage.Builtin("bricks051"),
+                    initialSelected = SelectedImage.Builtin(PuzzleScreenshotFixtures.FIRST_IMAGE_ID),
                 )
             }
         }
@@ -92,7 +92,7 @@ class GalleryScreenshotTest {
                     onClose = {},
                     onLaunchImport = { true },
                     enableBackHandler = false,
-                    initialSelected = SelectedImage.Builtin("bricks051"),
+                    initialSelected = SelectedImage.Builtin(PuzzleScreenshotFixtures.FIRST_IMAGE_ID),
                 )
             }
         }
@@ -132,11 +132,19 @@ class GalleryScreenshotTest {
             expectedHeightPx = DESK_HEIGHT_PX,
         ) {
             PuzzleTheme(settings = PuzzleSettings(locale = LocaleTag.ZH_CN)) {
-                OnboardingOverlay(
-                    strings = PuzzleStringsBank.ZH_CN,
-                    onFinish = {},
-                    initialPage = 0,
-                )
+                // 生产中引导层压在 W1 暖纸棋盘之上；单独渲染 Overlay 时 0.42 ink
+                // scrim 背后是透明，垫一层 Paper 以复现真机的暖调遮罩并让 PNG 不透明。
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(PuzzleTokens.Paper),
+                ) {
+                    OnboardingOverlay(
+                        strings = PuzzleStringsBank.ZH_CN,
+                        onFinish = {},
+                        initialPage = 0,
+                    )
+                }
             }
         }
     }

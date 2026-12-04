@@ -2,169 +2,157 @@
 
 本文件逐文件登记 `app/src/main/assets/gallery/` 中 14 张内置拼图图片与
 `app/src/main/assets/audio/` 中 9 个音效文件的来源、许可、复制日期与修改说明。
-所有内置图片要么来自本机已核验许可的
-`pico-asset-library`（CC0-1.0），要么是本项目用仓内脚本固定随机种子生成的
-原创作品（MIT）；音效为 8 条 Kenney CC0-1.0 OGG 与 1 条本项目脚本合成的
-MIT WAV 完成琶音。不包含任何第三方游戏/影视 IP 的名称、角色或美术、音效。
+**当前内置图库的 14 张图片全部是本项目用仓内提交的 Pillow 脚本
+`tools/gen_puzzle_art.py` 以固定种子确定性绘制的原创场景插画（MIT）**，
+每张都是覆盖整个画布的独立场景（日落群山、夜城灯火、海港灯塔、林间狐狸、
+沙漠星夜、星际行星、几何曼陀罗、锦鲤池塘、热气球田野、雪夜小屋、抽象色场、
+繁花野地、橘猫、小机器人），保证任意 3×3 / 4×4 / 5×5 切片都有可辨识的独特内容。
+音效为 8 条 Kenney CC0-1.0 OGG 与 1 条本项目脚本合成的 MIT WAV 完成琶音。
+不包含任何第三方游戏/影视 IP 的名称、角色或美术、音效。
+
+历史说明：首个构建版本曾打包 10 张 ambientCG / Kenney CC0 无缝纹理与 4 张
+抽象生成图；视觉评审发现无缝纹理切成拼图后每片内容近似、不可玩，故在
+2026-12-04 的图库修订中整体替换为上述 14 张原创场景。旧 CC0 源文件仍暂存在 git-ignored 的 `tools/gallery-src/`（不入库、不再打包）；其来源与许可台账保留在 git 历史与本文件早期版本中：ambientCG 材质 `https://ambientcg.com/`（Bricks051/059/060、Carpet012、Fabric004、DiamondPlate008C，均 CC0-1.0）与 Kenney Skyboxes Space `https://kenney.nl/assets/skyboxes-space`（galaxy/nebula/band/day，CC0-1.0）。当前 APK 不含任何外部图片素材。
 
 - 图片台账核对命令：`python3 -I tools/build_gallery.py --check`（仅标准库解析
   JPEG/PNG 尺寸，校验 14 个文件、`gallery.json` 条数/许可与本台账一一对应）。
 - 音频台账核对：`./gradlew --offline testDebugUnitTest --tests "*AssetLedgerTest"`
   （音频文件 ↔ 本台账一一对应，OGG `OggS` / WAV `RIFF....WAVE` 头断言）。
-- 构建命令：`uv run --offline --with pillow python3 tools/gen_puzzle_art.py`
-  然后 `uv run --offline --with pillow python3 tools/build_gallery.py`。
-- 复制日期统一为 **2026-12-04**（任务执行日）。
-- 所有从外部来源复制的图片均经过同一修改管线：**中心正方形裁剪 + 缩放到
-  1536×1536 + JPEG q85**（脚本 `tools/build_gallery.py`，可复现）。
-  原始 2K 材质图本身为 2048×2048 正方形（中心裁剪为恒等裁剪，仅缩放+重编码）；
-  Kenney 天空盒原图为 4096×2048 宽幅，取中心 2048×2048 正方形区域后缩放。
+- 构建命令（需 Pillow）：`python3 tools/gen_puzzle_art.py`
+  然后 `python3 tools/build_gallery.py`；两次运行同种子产出一致的 JPEG。
+- 复制/生成日期统一为 **2026-12-04**（任务执行日）。
+- 所有包内图片均经过同一修改管线：脚本直接绘制 1536×1536，再由 `tools/build_gallery.py` 做中心裁剪（正方形恒等）+ 缩 1536 + JPEG q85
+  （`optimize=True, subsampling=2`），可复现；14 张 JPEG 合计约 2.5 MiB。
 
-## CC0-1.0 来源图片（10 张）
+## 本项目原创场景图片（14 张，MIT）
 
-以下 10 张图片的原始文件在 2026-12-04 从本机已核验许可的资产库
-`~/Developer/Personal/pico-asset-library`（仓外只读位置；绝对路径不入库）
-复制到仓外暂存目录 `tools/gallery-src/`（该目录已加入 `.gitignore`，
-不提交原始大文件），再由 `tools/build_gallery.py` 处理为包内 1536×1536 JPEG。
+以下 14 张图片均由 `tools/gen_puzzle_art.py` 中的场景渲染函数用 Pillow
+图元（渐变、多边形、圆角矩形、椭圆、旋转图层、高斯辉光等）绘制；每个场景
+使用 `SEED_BASE = 20261204` 加稳定序号派生的独立 `random.Random` 流，
+脚本不含任何机器相关绝对路径，仓库根由脚本位置推导。原创作品随产品代码以
+**MIT License, Copyright (c) 2026 Boulea7** 发布（见仓根 `LICENSE`），
+不含任何第三方素材或 IP。
 
-### bricks051 — 红砖墙纹理 / Red Brick Wall
+### sunset-mountains — 日落群山 / Sunset Mountains
 
-- 包内文件：`app/src/main/assets/gallery/bricks051.jpg`（1536×1536 JPEG q85）
-- 原始文件：`ambientcg/Bricks051/Bricks051_2K-JPG_Color.jpg`（2048×2048）
-- 原始来源：ambientCG，`https://ambientcg.com/view?id=Bricks051`（站点首页 `https://ambientcg.com/`）
-- 作者/发布方：ambientCG（ ambientCG 材质库）
-- 许可：**Creative Commons Zero v1.0 Universal (CC0-1.0)**；ambientCG 在
-  `ambientcg/LICENSE_NOTES.md` 声明全部材质以 CC0 1.0 发布
-  （法律文本 `https://creativecommons.org/publicdomain/zero/1.0/legalcode`）
-- 复制日期：2026-12-04
-- 修改说明：中心裁剪 + 缩 1536 + JPEG q85（原图为正方形，裁剪恒等）
+- 包内文件：`app/src/main/assets/gallery/sunset-mountains.jpg`（1536×1536 JPEG q85）
+- 生成脚本：`tools/gen_puzzle_art.py`（`@scene("sunset-mountains")`，序号 0，种子 20261204）
+- 画面：紫橙渐变黄昏天空、带辉光的落日、五层粉橙云、八只飞鸟、两层带雪顶的
+  锯齿山脊、湖面落日反射条纹与涟漪、两角深色松树剪影
+- 许可：**MIT**（原创）；生成日期：2026-12-04
 
-### bricks059 — 暖褐砖墙 / Warm Brown Bricks
+### night-city — 夜城灯火 / Night City
 
-- 包内文件：`app/src/main/assets/gallery/bricks059.jpg`
-- 原始文件：`ambientcg/Bricks059/Bricks059_2K-JPG_Color.jpg`（2048×2048）
-- 原始来源：ambientCG，`https://ambientcg.com/view?id=Bricks059`
-- 许可：**CC0-1.0**（同 ambientCG LICENSE_NOTES）
-- 复制日期：2026-12-04
-- 修改说明：中心裁剪 + 缩 1536 + JPEG q85
+- 包内文件：`app/src/main/assets/gallery/night-city.jpg`
+- 生成脚本：`tools/gen_puzzle_art.py`（`@scene("night-city")`，序号 1）
+- 画面：深蓝夜空、260 颗星与十字星光、带环形山的月亮与光晕、三层天际线
+  （远/中/近建筑），大量确定性亮窗（暖黄/冷蓝）、天线与屋顶、河面灯光倒影
+- 许可：**MIT**（原创）；生成日期：2026-12-04
 
-### bricks060 — 灰调砖墙 / Grey Bricks
+### ocean-lighthouse — 海港灯塔 / Lighthouse Bay
 
-- 包内文件：`app/src/main/assets/gallery/bricks060.jpg`
-- 原始文件：`ambientcg/Bricks060/Bricks060_2K-JPG_Color.jpg`（2048×2048）
-- 原始来源：ambientCG，`https://ambientcg.com/view?id=Bricks060`
-- 许可：**CC0-1.0**（同 ambientCG LICENSE_NOTES）
-- 复制日期：2026-12-04
-- 修改说明：中心裁剪 + 缩 1536 + JPEG q85
+- 包内文件：`app/src/main/assets/gallery/ocean-lighthouse.jpg`
+- 生成脚本：`tools/gen_puzzle_art.py`（`@scene("ocean-lighthouse")`，序号 2）
+- 画面：晴海渐变、太阳与云、海鸥、带浪纹与泡沫的海面、右侧岩石岬角、
+  红白条纹灯塔（灯室辉光与扫向左侧的光束）、左侧帆船与倒影、礁石泡沫
+- 许可：**MIT**（原创）；生成日期：2026-12-04
 
-### carpet012 — 编织地毯 / Woven Carpet
+### forest-fox — 林间狐狸 / Forest Fox
 
-- 包内文件：`app/src/main/assets/gallery/carpet012.jpg`
-- 原始文件：`ambientcg/Carpet012/Carpet012_2K-JPG_Color.jpg`（2048×2048）
-- 原始来源：ambientCG，`https://ambientcg.com/view?id=Carpet012`
-- 许可：**CC0-1.0**（同 ambientCG LICENSE_NOTES）
-- 复制日期：2026-12-04
-- 修改说明：中心裁剪 + 缩 1536 + JPEG q85
+- 包内文件：`app/src/main/assets/gallery/forest-fox.jpg`
+- 生成脚本：`tools/gen_puzzle_art.py`（`@scene("forest-fox")`，序号 3）
+- 画面：光束穿透的林地、远近树木与两侧树干框景、草地与草叶、中央坐姿
+  橘狐（尖耳、白胸、白吻、绿眼、胡须、白尖大尾）、蕨类、红点蘑菇、野花与蝴蝶
+- 许可：**MIT**（原创）；生成日期：2026-12-04
 
-### fabric004 — 织物纹理 / Fabric Weave
+### desert-cactus — 沙漠星夜 / Desert Cactus
 
-- 包内文件：`app/src/main/assets/gallery/fabric004.jpg`
-- 原始文件：`ambientcg/Fabric004/Fabric004_2K-JPG_Color.jpg`（2048×2048）
-- 原始来源：ambientCG，`https://ambientcg.com/view?id=Fabric004`
-- 许可：**CC0-1.0**（同 ambientCG LICENSE_NOTES）
-- 复制日期：2026-12-04
-- 修改说明：中心裁剪 + 缩 1536 + JPEG q85
+- 包内文件：`app/src/main/assets/gallery/desert-cactus.jpg`
+- 生成脚本：`tools/gen_puzzle_art.py`（`@scene("desert-cactus")`，序号 4）
+- 画面：靛蓝到暖橙的黄昏沙漠天空、星野、新月与流星、四层起伏沙丘与
+  风成波纹、四株带棱与刺的萨瓜罗仙人掌、岩石与枯灌
+- 许可：**MIT**（原创）；生成日期：2026-12-04
 
-### diamondplate — 花纹钢板 / Diamond Plate
+### space-planets — 星际行星 / Planet Voyage
 
-- 包内文件：`app/src/main/assets/gallery/diamondplate.jpg`
-- 原始文件：`ambientcg/DiamondPlate008C/DiamondPlate008C_2K-JPG_Color.jpg`（2048×2048）
-- 原始来源：ambientCG，`https://ambientcg.com/view?id=DiamondPlate008C`
-- 许可：**CC0-1.0**（同 ambientCG LICENSE_NOTES）
-- 复制日期：2026-12-04
-- 修改说明：中心裁剪 + 缩 1536 + JPEG q85
+- 包内文件：`app/src/main/assets/gallery/space-planets.jpg`
+- 生成脚本：`tools/gen_puzzle_art.py`（`@scene("space-planets")`，序号 5）
+- 画面：深空星野与四团彩色星云、右上带环条纹气态巨行星（环前后分层）、
+  左下红色陨石坑行星与小卫星、下方蓝色海洋行星（绿大陆与云）、左上喷火火箭
+- 许可：**MIT**（原创）；生成日期：2026-12-04
 
-### galaxy — 银河星野 / Galaxy Field
+### mandala — 几何曼陀罗 / Geometric Mandala
 
-- 包内文件：`app/src/main/assets/gallery/galaxy.jpg`
-- 原始文件：`kenney/skyboxes-space/Skyboxes/skybox-space-galaxy.png`（4096×2048 PNG）
-- 原始来源：Kenney — Skyboxes Space，`https://kenney.nl/assets/skyboxes-space`（站点 `https://kenney.nl/`）
-- 作者/发布方：Kenney（www.kenney.nl）；包内 `License.txt` 写明
-  “License: (Creative Commons Zero, CC0)”，`http://creativecommons.org/publicdomain/zero/1.0/`
-- 许可：**CC0-1.0**
-- 复制日期：2026-12-04
-- 修改说明：宽幅原图取中心正方形（2048×2048）裁剪 + 缩 1536 + JPEG q85
+- 包内文件：`app/src/main/assets/gallery/mandala.jpg`
+- 生成脚本：`tools/gen_puzzle_art.py`（`@scene("mandala")`，序号 6）
+- 画面：深紫底上的多层旋转对称曼陀罗：外圈方框与四角小花饰、48 点珠环、
+  24 片大花瓣、16 片中层花瓣、12 片金/乳白花瓣、8 片内花瓣与中心花芯，
+  金/乳白/青/珊瑚/紫/蓝配色
+- 许可：**MIT**（原创）；生成日期：2026-12-04
 
-### nebula — 彩色星云 / Color Nebula
+### koi-pond — 锦鲤池塘 / Koi Pond
 
-- 包内文件：`app/src/main/assets/gallery/nebula.jpg`
-- 原始文件：`kenney/skyboxes-space/Skyboxes/skybox-space-nebula.png`（4096×2048 PNG）
-- 原始来源：Kenney — Skyboxes Space，`https://kenney.nl/assets/skyboxes-space`
-- 许可：**CC0-1.0**（Kenney 包内 License.txt）
-- 复制日期：2026-12-04
-- 修改说明：中心正方形裁剪（2048×2048）+ 缩 1536 + JPEG q85
+- 包内文件：`app/src/main/assets/gallery/koi-pond.jpg`
+- 生成脚本：`tools/gen_puzzle_art.py`（`@scene("koi-pond")`，序号 7；
+  锦鲤经旋转图层绘制）
+- 画面：俯视青绿色池水、水下卵石、五组同心涟漪、五条姿态/配色各异的
+  锦鲤（白身配红/橙/黑斑、尾鳍胸鳍与眼睛）、六片带缺口与叶脉的睡莲、
+  三朵粉色莲花与花苞
+- 许可：**MIT**（原创）；生成日期：2026-12-04
 
-### band — 星带 / Star Band
+### balloons — 热气球田野 / Balloon Fields
 
-- 包内文件：`app/src/main/assets/gallery/band.jpg`
-- 原始文件：`kenney/skyboxes-space/Skyboxes/skybox-space-band.png`（4096×2048 PNG）
-- 原始来源：Kenney — Skyboxes Space，`https://kenney.nl/assets/skyboxes-space`
-- 许可：**CC0-1.0**（Kenney 包内 License.txt）
-- 复制日期：2026-12-04
-- 修改说明：中心正方形裁剪（2048×2048）+ 缩 1536 + JPEG q85
+- 包内文件：`app/src/main/assets/gallery/balloons.jpg`
+- 生成脚本：`tools/gen_puzzle_art.py`（`@scene("balloons")`，序号 8；
+  气球条纹经剪影蒙版裁剪）
+- 画面：蓝天太阳与云、远丘、三块层叠的拼布农田（作物行）、树篱、红顶农舍、
+  蜿蜒小路、四只条纹热气球（红/蓝/绿/橙，带绳索、藤篮与乘客）
+- 许可：**MIT**（原创）；生成日期：2026-12-04
 
-### day — 晴空云带 / Day Sky
+### snow-cabin — 雪夜小屋 / Snow Cabin
 
-- 包内文件：`app/src/main/assets/gallery/day.jpg`
-- 原始文件：`kenney/skyboxes-space/Skyboxes/skybox-space-day.png`（4096×2048 PNG）
-- 原始来源：Kenney — Skyboxes Space，`https://kenney.nl/assets/skyboxes-space`
-- 许可：**CC0-1.0**（Kenney 包内 License.txt）
-- 复制日期：2026-12-04
-- 修改说明：中心正方形裁剪（2048×2048）+ 缩 1536 + JPEG q85
+- 包内文件：`app/src/main/assets/gallery/snow-cabin.jpg`
+- 生成脚本：`tools/gen_puzzle_art.py`（`@scene("snow-cabin")`，序号 9）
+- 画面：淡蓝雪天与柔日、雪覆远山与雪松、雪地、中央原木小屋（雪顶、
+  烟囱炊烟、暖黄发光窗、门与雪堆）、通向门口的脚印、右侧戴帽围巾的雪人、
+  雪顶栅栏与全画布飘雪
+- 许可：**MIT**（原创）；生成日期：2026-12-04
 
-## 本项目原创生成图片（4 张，MIT）
+### color-field — 抽象色场 / Colour Field
 
-以下 4 张图片由本项目脚本 `tools/gen_puzzle_art.py` 用 Pillow 与固定随机种子
-（`SEED = 20261204`）逐像素/确定性绘制生成，脚本头注明可复现；
-生成的 1536×1536 原图再经 `tools/build_gallery.py` 统一为 q85 JPEG。
-原创作品随产品代码以 **MIT License, Copyright (c) 2026 Boulea7** 发布
-（见仓根 `LICENSE`）。配色与 SPEC §5.1 品牌色板一致，不含任何第三方素材。
+- 包内文件：`app/src/main/assets/gallery/color-field.jpg`
+- 生成脚本：`tools/gen_puzzle_art.py`（`@scene("color-field")`，序号 10）
+- 画面：暖纸底上的抽象色彩场：六块高斯柔边大色场、六块 crisp 圆角色块、
+  六个圆环/实心圆、三道大弧线、一条斜向乳白带、12×12 随机色样点阵与细颗粒
+- 许可：**MIT**（原创）；生成日期：2026-12-04
 
-### ripple-cyan — 青蓝波纹 / Cyan Ripples
+### flower-meadow — 繁花野地 / Flower Meadow
 
-- 包内文件：`app/src/main/assets/gallery/ripple-cyan.jpg`（1536×1536 JPEG q85）
-- 生成脚本：`tools/gen_puzzle_art.py`（函数 `gen_ripple_cyan`，固定种子 20261204）
-- 画面：`#2F6FED` 拼图蓝到 `#38BDF8` 青蓝的正弦同心波纹，带确定性角向扰动与亮纹
-- 许可：**MIT**（原创）
-- 生成/复制日期：2026-12-04
-- 修改说明：脚本直接生成 1536×1536；`build_gallery.py` 中心裁剪（恒等）+ JPEG q85 归一化
+- 包内文件：`app/src/main/assets/gallery/flower-meadow.jpg`
+- 生成脚本：`tools/gen_puzzle_art.py`（`@scene("flower-meadow")`，序号 11）
+- 画面：蓝天白云与太阳、远丘林线与栅栏、三层草地与草叶、150 朵按景深
+  缩放的野花（雏菊、罂粟、薰衣草、矢车菊、粉花）、四只蝴蝶
+- 许可：**MIT**（原创）；生成日期：2026-12-04
 
-### wood-rings — 暖木年轮 / Warm Wood Rings
+### ginger-cat — 橘猫 / Ginger Cat
 
-- 包内文件：`app/src/main/assets/gallery/wood-rings.jpg`
-- 生成脚本：`tools/gen_puzzle_art.py`（函数 `gen_wood_rings`，固定种子 20261204）
-- 画面：`#B07A45` 暖木棕与 `#E0A93B` 暖金的偏心年轮，含确定性谐波畸变、木纹颗粒与木心裂纹
-- 许可：**MIT**（原创）
-- 生成/复制日期：2026-12-04
-- 修改说明：脚本直接生成 1536×1536；`build_gallery.py` 中心裁剪（恒等）+ JPEG q85 归一化
+- 包内文件：`app/src/main/assets/gallery/ginger-cat.jpg`
+- 生成脚本：`tools/gen_puzzle_art.py`（`@scene("ginger-cat")`，序号 12）
+- 画面：暖色调房间：左上带窗帘的窗户、右上书架（彩书与盆栽）、墙上小画框、
+  木地板与椭圆地毯；中央坐姿橘色虎斑猫（M 形额纹、颊纹、绿眼、粉鼻、
+  白胸白爪、胡须、卷尾白尖）；左下红线球与拖线、右下蓝盆绿植
+- 许可：**MIT**（原创）；生成日期：2026-12-04
 
-### pine-grid — 松绿方格 / Pine Grid
+### little-robot — 小机器人 / Little Robot
 
-- 包内文件：`app/src/main/assets/gallery/pine-grid.jpg`
-- 生成脚本：`tools/gen_puzzle_art.py`（函数 `gen_pine_grid`，固定种子 20261204）
-- 画面：`#2E9E6B` 松绿系 9×9 圆角方格阵列，每格确定性的高光/阴影与内纹（方块/圆点/描边）
-- 许可：**MIT**（原创）
-- 生成/复制日期：2026-12-04
-- 修改说明：脚本直接生成 1536×1536；`build_gallery.py` 中心裁剪（恒等）+ JPEG q85 归一化
-
-### violet-gold-orbit — 紫金星轨 / Violet Gold Orbits
-
-- 包内文件：`app/src/main/assets/gallery/violet-gold-orbit.jpg`
-- 生成脚本：`tools/gen_puzzle_art.py`（函数 `gen_violet_gold_orbit`，固定种子 20261204）
-- 画面：深紫底（`#1B0E33`/`#3B1F5E`）上的 `#E0A93B`/`#F2D07A` 金色旋转轨道、
-  中心金色行星、轨道星体、确定性星点与十字星光
-- 许可：**MIT**（原创）
-- 生成/复制日期：2026-12-04
-- 修改说明：脚本直接生成 1536×1536；`build_gallery.py` 中心裁剪（恒等）+ JPEG q85 归一化
+- 包内文件：`app/src/main/assets/gallery/little-robot.jpg`
+- 生成脚本：`tools/gen_puzzle_art.py`（`@scene("little-robot")`，序号 13；
+  齿轮由 `_gear` 图元绘制）
+- 画面：深蓝工坊：中央圆形舷窗（星空与行星、十字窗棂）、墙面齿轮、
+  两侧货架（彩盒）与仪表显示器、透视网格地板；中央友好机器人（金属头身、
+  青色发光眼、胸口爱心屏与三色按钮、天线红灯、耳罩、手臂爪手、腿脚）与
+  周围火花星点
+- 许可：**MIT**（原创）；生成日期：2026-12-04
 
 ## 音频素材（9 个文件：8 条 Kenney CC0 OGG + 1 条本项目合成 WAV）
 

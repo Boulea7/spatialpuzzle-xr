@@ -7,11 +7,13 @@ import org.json.JSONObject
  * 一张内置图库图片的清单条目（`assets/gallery/gallery.json`，WP5 / SPEC §3.3）。
  *
  * @param id 稳定图片 id（同时是包内文件名主干与存档 imageKey 的一部分），
- *        如 `bricks051`、`ripple-cyan`。
+ *        如 `sunset-mountains`、`koi-pond`。
  * @param file `assets/gallery/` 下的文件名，统一为 `<id>.jpg`（1536×1536 q85）。
- * @param titleZh / titleEn 中性双语标题（与 i18n 表的 14 个图片标题键一致）。
- * @param license `CC0-1.0`（10 张外部 CC0 来源）或 `MIT`（4 张原创生成图）。
- * @param source 来源描述 / 原始 URL / 生成脚本说明（台账见 ASSET_CREDITS.md）。
+ * @param titleZh / titleEn 中性双语标题（与 i18n 表的 14 个图片标题键一致，
+ *        由 I18nCompletenessTest.galleryTitleBankMatchesPackedManifestForEveryId 钉死）。
+ * @param license 图库修订后 14 张均为 `MIT`（仓内 `tools/gen_puzzle_art.py` 原创场景）；
+ *        解析器仍接受 `CC0-1.0` 以兼容台账/历史清单。
+ * @param source 来源描述 / 生成脚本说明（台账见 ASSET_CREDITS.md）。
  * @param seedRecommendation 该图首局推荐种子（正 Long）；null 表示不指定。
  */
 data class GalleryImage(
@@ -24,7 +26,7 @@ data class GalleryImage(
     val seedRecommendation: Long?,
 )
 
-/** 图库清单：14 条 [GalleryImage]（10 CC0 + 4 原创 MIT）。 */
+/** 图库清单：14 条 [GalleryImage]（当前均为原创 MIT 场景）。 */
 data class GalleryManifest(val images: List<GalleryImage>) {
 
     /** 按 id 查找；未知 id 返回 null（调用方回退到错误文案，不崩）。 */

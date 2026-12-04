@@ -25,9 +25,9 @@ class PuzzleSaveStoreTest {
     private fun dto(puzzleId: String, updatedAt: Long): PuzzleSaveDto = PuzzleSaveDto(
         puzzleId = puzzleId,
         imageKind = "builtin",
-        imageId = "bricks051",
-        titleZh = "红砖墙",
-        titleEn = "Brick wall",
+        imageId = "sunset-mountains",
+        titleZh = "日落群山",
+        titleEn = "Sunset Mountains",
         gridN = 4,
         seed = 88213L,
         phase = "PLAYING",

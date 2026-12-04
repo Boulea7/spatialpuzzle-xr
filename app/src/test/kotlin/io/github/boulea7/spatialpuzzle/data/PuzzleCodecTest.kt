@@ -25,11 +25,11 @@ class PuzzleCodecTest {
     private fun fullDto(): PuzzleSaveDto = PuzzleSaveDto(
         schemaVersion = SCHEMA_VERSION,
         updatedAtEpochMs = 1_796_349_600_000L,
-        puzzleId = "builtin-bricks051-4-seed-88213",
+        puzzleId = "builtin-sunset-mountains-4-seed-88213",
         imageKind = "builtin",
-        imageId = "bricks051",
-        titleZh = "红砖墙纹理",
-        titleEn = "Red brick wall",
+        imageId = "sunset-mountains",
+        titleZh = "日落群山",
+        titleEn = "Sunset Mountains",
         crop = listOf(0.0, 0.0, 1.0, 1.0),
         gridN = 4,
         seed = 88213L,
@@ -68,12 +68,12 @@ class PuzzleCodecTest {
         val json = PuzzleCodec.encodeSave(fullDto())
         val root = JSONObject(json)
         assertEquals(1, root.getInt("schemaVersion"))
-        assertEquals("builtin-bricks051-4-seed-88213", root.getString("puzzleId"))
+        assertEquals("builtin-sunset-mountains-4-seed-88213", root.getString("puzzleId"))
         val image = root.getJSONObject("image")
         assertEquals("builtin", image.getString("kind"))
-        assertEquals("bricks051", image.getString("id"))
-        assertEquals("红砖墙纹理", image.getString("titleZh"))
-        assertEquals("Red brick wall", image.getString("titleEn"))
+        assertEquals("sunset-mountains", image.getString("id"))
+        assertEquals("日落群山", image.getString("titleZh"))
+        assertEquals("Sunset Mountains", image.getString("titleEn"))
         assertEquals(4, image.getJSONArray("crop").length())
 
         val pieces = root.getJSONArray("pieces")

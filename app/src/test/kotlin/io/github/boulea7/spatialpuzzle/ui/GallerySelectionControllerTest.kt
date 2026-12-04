@@ -50,8 +50,8 @@ class GallerySelectionControllerTest {
     @Test
     fun selectImageAndDifficultyCoercesToThreeFive() {
         val selection = GallerySelectionController(bundle().controller)
-        selection.selectImage(SelectedImage.Builtin("bricks051"))
-        assertEquals(SelectedImage.Builtin("bricks051"), selection.selectedImage)
+        selection.selectImage(SelectedImage.Builtin("sunset-mountains"))
+        assertEquals(SelectedImage.Builtin("sunset-mountains"), selection.selectedImage)
 
         selection.selectDifficulty(5)
         assertEquals(5, selection.selectedN)
@@ -74,7 +74,7 @@ class GallerySelectionControllerTest {
     fun requestStartWithNoUnfinishedGameStartsImmediately() {
         val b = bundle()
         val selection = GallerySelectionController(b.controller)
-        selection.selectImage(SelectedImage.Builtin("bricks051"))
+        selection.selectImage(SelectedImage.Builtin("sunset-mountains"))
         selection.selectDifficulty(3)
         selection.requestStart()
 
@@ -82,7 +82,7 @@ class GallerySelectionControllerTest {
         val game = b.controller.uiState.value.game
         assertNotNull(game)
         assertEquals(3, game!!.config.gridN)
-        assertEquals(SelectedImage.Builtin("bricks051"), b.controller.uiState.value.image)
+        assertEquals(SelectedImage.Builtin("sunset-mountains"), b.controller.uiState.value.image)
         assertEquals(3, b.controller.uiState.value.settings.lastGridN)
     }
 
@@ -90,38 +90,38 @@ class GallerySelectionControllerTest {
     fun unfinishedGameOpensConfirmAndConfirmStartsNewSelection() {
         val b = bundle()
         // 先有一局未完成（READY 也算未完成）。
-        b.controller.startNewGame(SelectedImage.Builtin("bricks051"), n = 4, seed = 1L)
+        b.controller.startNewGame(SelectedImage.Builtin("sunset-mountains"), n = 4, seed = 1L)
 
         val selection = GallerySelectionController(b.controller)
-        selection.selectImage(SelectedImage.Builtin("galaxy"))
+        selection.selectImage(SelectedImage.Builtin("space-planets"))
         selection.selectDifficulty(5)
         selection.requestStart()
 
         assertTrue(selection.confirmingStart)
         // 确认前旧局不变。
         assertEquals(4, b.controller.uiState.value.game!!.config.gridN)
-        assertEquals(SelectedImage.Builtin("bricks051"), b.controller.uiState.value.image)
+        assertEquals(SelectedImage.Builtin("sunset-mountains"), b.controller.uiState.value.image)
 
         selection.confirmStart()
         assertFalse(selection.confirmingStart)
         val state = b.controller.uiState.value
         assertEquals(5, state.game!!.config.gridN)
-        assertEquals(SelectedImage.Builtin("galaxy"), state.image)
+        assertEquals(SelectedImage.Builtin("space-planets"), state.image)
     }
 
     @Test
     fun cancelStartKeepsCurrentGame() {
         val b = bundle()
-        b.controller.startNewGame(SelectedImage.Builtin("bricks051"), n = 4, seed = 1L)
+        b.controller.startNewGame(SelectedImage.Builtin("sunset-mountains"), n = 4, seed = 1L)
         val selection = GallerySelectionController(b.controller)
-        selection.selectImage(SelectedImage.Builtin("galaxy"))
+        selection.selectImage(SelectedImage.Builtin("space-planets"))
         selection.requestStart()
         assertTrue(selection.confirmingStart)
 
         selection.cancelStart()
         assertFalse(selection.confirmingStart)
         assertEquals(4, b.controller.uiState.value.game!!.config.gridN)
-        assertEquals(SelectedImage.Builtin("bricks051"), b.controller.uiState.value.image)
+        assertEquals(SelectedImage.Builtin("sunset-mountains"), b.controller.uiState.value.image)
     }
 
     @Test

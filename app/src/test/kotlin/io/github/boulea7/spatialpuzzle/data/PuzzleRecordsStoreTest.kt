@@ -25,8 +25,8 @@ class PuzzleRecordsStoreTest {
         moves = i,
         hintsUsed = i % 3,
         completedAtEpochMs = i.toLong() * 1000L,
-        titleZh = "红砖墙",
-        titleEn = "Brick wall",
+        titleZh = "日落群山",
+        titleEn = "Sunset Mountains",
     )
 
     @Test
