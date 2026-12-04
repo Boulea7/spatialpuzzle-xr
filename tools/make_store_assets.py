@@ -26,9 +26,12 @@ Outputs (exact pixel sizes, JPEG within the submission byte limits):
   store/poster-2560x1440.jpg   2560x1440 JPG <= 5 MiB
                                title 「把照片拼回房间」(glyph height ~11% of H)
                                + real desk frame; bottom-right kept as safe area
-  store/detail-1.jpg           2560x1440 JPG <= 5 MiB  real W1 desk + feature copy
-  store/detail-2.jpg           2560x1440 JPG <= 5 MiB  real W2 gallery window
-  store/detail-3.jpg           2560x1440 JPG <= 5 MiB  real settings subwindow
+  store/detail-1.jpg           2560x1440 JPG <= 5 MiB  real W1 desk + feature copy (zh)
+  store/detail-2.jpg           2560x1440 JPG <= 5 MiB  real W2 gallery window (zh)
+  store/detail-3.jpg           2560x1440 JPG <= 5 MiB  real settings subwindow (zh,
+                               top groups through reference opacity; full column is
+                               store/screens/real-settings-zh.png 720x3000)
+  store/detail-4.jpg           2560x1440 JPG <= 5 MiB  real W1 desk in English + EN copy
 
 The palette follows app/src/main/kotlin/.../tokens/PuzzleTokens.kt
 (暖纸白液态玻璃): Paper #F7F2E7, Board #EFE6D2, PuzzleBlue #2F6FED,
@@ -75,9 +78,16 @@ HAIRLINE_RGB = (94, 82, 64)
 
 SCREEN_FILES = {
     "desk_zh": "real-desk-zh.png",
+    "desk_en": "real-desk-en.png",
     "gallery_zh": "real-gallery-zh.png",
     "settings_zh": "real-settings-zh.png",
 }
+
+# The full settings evidence frame is 720x3000 (all sections). The detail-3
+# composition shows the complete top groups through the reference-opacity row at
+# larger scale; this crop ends in warm background after that row (ink ends ~1997px,
+# the 关于 section title starts ~2046px) so no next-section fragment is visible.
+SETTINGS_DETAIL_CROP_BOTTOM = 2020
 
 APP_FOOTER_ZH = "空间拼图 SpatialPuzzle · 离线开源 PICO 空间拼图"
 REPO_URL = "github.com/Boulea7/spatialpuzzle-xr"
@@ -135,28 +145,63 @@ def draw_center(draw: ImageDraw.ImageDraw, cx: float, cy: float, text: str,
 CLOSING_PUNCT = "。，；：、！？）」』】》…—"
 
 
-def wrap_text(draw: ImageDraw.ImageDraw, text: str, f: ImageFont.ImageFont, max_width: int) -> list[str]:
-    """Greedy wrap: CJK chars break per character; Latin runs stay atomic.
+def _is_cjk(ch: str) -> bool:
+    o = ord(ch)
+    return (
+        0x3000 <= o <= 0x303F   # CJK symbols and punctuation
+        or 0x3400 <= o <= 0x4DBF  # CJK Ext A
+        or 0x4E00 <= o <= 0x9FFF  # CJK unified ideographs
+        or 0xFF00 <= o <= 0xFFEF  # fullwidth forms
+    )
 
-    Closing CJK punctuation is kept on the previous line (no line starts with
-    。/，/）etc.), allowing a one-char overflow rather than a lone punctuation line.
-    """
-    lines: list[str] = []
-    current = ""
-    for ch in text:
-        if ch == "\n":
-            lines.append(current)
-            current = ""
-            continue
-        candidate = current + ch
-        if text_size(draw, candidate, f)[0] <= max_width or not current:
-            current = candidate
-        elif ch in CLOSING_PUNCT:
-            current = candidate  # hang the closing punctuation on the current line
+
+def _wrap_tokens(text: str) -> list[str]:
+    """Split text into breakable atoms: single CJK chars vs atomic Latin words
+    (ASCII runs including attached punctuation/hyphens) and space separators."""
+    tokens: list[str] = []
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if ch == " ":
+            tokens.append(" ")
+            i += 1
+        elif _is_cjk(ch):
+            tokens.append(ch)
+            i += 1
         else:
-            lines.append(current)
-            current = ch
-    if current:
+            j = i
+            while j < len(text) and text[j] != " " and not _is_cjk(text[j]):
+                j += 1
+            tokens.append(text[i:j])
+            i = j
+    return tokens
+
+
+def wrap_text(draw: ImageDraw.ImageDraw, text: str, f: ImageFont.ImageFont, max_width: int) -> list[str]:
+    """Greedy wrap: CJK breaks per character; Latin words stay atomic so English
+    copy is never split mid-word. Closing CJK punctuation hangs on the previous
+    line (no line starts with 。/，/）etc.), allowing a one-char overflow."""
+    lines: list[str] = []
+    for paragraph in text.split("\n"):
+        current = ""
+        for tok in _wrap_tokens(paragraph):
+            if tok == " ":
+                if not current:
+                    continue  # no leading space on a new line
+                if text_size(draw, current + " ", f)[0] <= max_width:
+                    current += " "
+                else:
+                    lines.append(current.rstrip())
+                    current = ""
+                continue
+            candidate = current + tok
+            if not current or text_size(draw, candidate, f)[0] <= max_width:
+                current = candidate
+            elif tok in CLOSING_PUNCT:
+                current = candidate  # hang the closing punctuation on this line
+            else:
+                lines.append(current.rstrip())
+                current = tok
         lines.append(current)
     return lines
 
@@ -501,6 +546,12 @@ def render_detail_3(settings_shot: Image.Image) -> Image.Image:
     canvas = new_canvas()
     detail_header(canvas, 3, "设置与无障碍", "Settings subwindow — language, theme, scale, feedback, legal")
 
+    # Use the clean top band of the full 720x3000 settings capture so every row
+    # shown in the marketing frame is complete (no half-cut segmented control).
+    shot = settings_shot
+    if shot.height > SETTINGS_DETAIL_CROP_BOTTOM:
+        shot = shot.crop((0, 0, shot.width, SETTINGS_DETAIL_CROP_BOTTOM))
+
     rows = [
         (BLUE, "语言即时切换", "中文 / English 下一帧生效，不重建 Activity"),
         (GREEN, "三套主题", "浅色液态玻璃、深色、实底高对比"),
@@ -530,8 +581,47 @@ def render_detail_3(settings_shot: Image.Image) -> Image.Image:
         d.text((x0 + 100, y + 66), body, font=font(25, 400), fill=INK2)
         y += row_h + gap
 
-    # Right: the narrow 360dp settings column (shot aspect 720/1720 = 0.419).
-    paste_frame_contain(canvas, settings_shot, (1900, 300, 2460, 1320), radius=32)
+    # Right: the narrow 360dp settings column; the cropped top band is
+    # 720x2060 (aspect ~0.35), fitted whole inside the right area.
+    paste_frame_contain(canvas, shot, (1900, 300, 2460, 1320), radius=32)
+    detail_footer(canvas)
+    return canvas.convert("RGB")
+
+
+# --------------------------------------------------------------------------- #
+# Detail 4 — W1 desk in English (bilingual / input parity evidence)
+# --------------------------------------------------------------------------- #
+
+def render_detail_4(desk_en_shot: Image.Image) -> Image.Image:
+    canvas = new_canvas()
+    detail_header(canvas, 4, "Puzzle desk", "真实对局台 · drag, snap, lock — gaze, pinch, controller, keyboard")
+
+    cards = [
+        (BLUE, "Drag & snap",
+         "Grab a piece after the touch slop; it snaps to the nearest cell at 0.42 grid. "
+         "Controller ray, gaze-pinch and arrow keys are equivalent."),
+        (GREEN, "Lock only on match",
+         "A correct cell gets a pine-green outline and check badge; locking plays a 180ms "
+         "spring and gold pulse (static with reduce motion)."),
+        (ORANGE, "Jigsaw edges & hints",
+         "Jigsaw tabs are clipped with Path geometry, or use square tiles; the reference "
+         "image has four opacity steps and hints fade after 3 seconds."),
+        (GOLD, "Finish & save",
+         "The completion card fades in with a gold rim, time/moves/hints and new-record "
+         "badges; save the finished picture to the system gallery."),
+    ]
+    card_x0, card_x1 = 110, 752
+    card_h, gap = 208, 24
+    y = 340
+    for i, (accent, title, body) in enumerate(cards, start=1):
+        feature_card(
+            canvas, (card_x0, y, card_x1, y + card_h), accent, i, title, body,
+            title_size=34, body_size=24,
+        )
+        y += card_h + gap
+
+    # Right: the full English W1 desk frame (same 1.488 aspect as the zh frame).
+    paste_frame_contain(canvas, desk_en_shot, (800, 340, 2450, 1300), radius=40)
     detail_footer(canvas)
     return canvas.convert("RGB")
 
@@ -592,6 +682,7 @@ def main(argv: list[str] | None = None) -> int:
         ("detail-1.jpg", render_detail_1(shots["desk_zh"])),
         ("detail-2.jpg", render_detail_2(shots["gallery_zh"])),
         ("detail-3.jpg", render_detail_3(shots["settings_zh"])),
+        ("detail-4.jpg", render_detail_4(shots["desk_en"])),
     ]
 
     ok = True
@@ -606,7 +697,7 @@ def main(argv: list[str] | None = None) -> int:
         ok = ok and good
         print(f"[{'ok' if good else 'FAIL'}] store/{name} {W}x{H} JPEG "
               f"{nbytes // 1024} KiB (limit {MAX_BYTES // (1024 * 1024)} MiB)")
-    print("Store asset pipeline complete: poster + 3 detail frames use the real WP8 Compose renders."
+    print("Store asset pipeline complete: poster + 4 detail frames use the real WP8 Compose renders."
           if ok else "ERROR: one or more assets failed verification.")
     return 0 if ok else 1
 

@@ -37,7 +37,7 @@ import java.io.FileInputStream
  * WP8 真实帧截图测试（Robolectric NATIVE 图形 + Roborazzi）：
  * - real-gallery-zh/en：真实 [GalleryWindowContent]（真实控制器三难度通关纪录 +
  *   两条用户图 + 确定性缩略源 + 14 条清单），760×880dp → 1520×1760；
- * - real-settings-zh：真实 [SettingsContent]（360dp 宽，对局中状态）→ 720×1720；
+ * - real-settings-zh：真实 [SettingsContent]（360dp 宽、1500dp 高完整滚动列，对局中状态）→ 720×3000；
  * - real-onboarding-zh：三步引导第 1 步，1280×860dp → 2560×1720；
  * - real-capsule-zh：[StatusCapsuleContent] 直接渲染，420×140dp → 840×280。
  *
@@ -220,9 +220,13 @@ class GalleryScreenshotTest {
         const val GALLERY_HEIGHT_PX: Int = 880 * 2
 
         const val SETTINGS_WIDTH_DP: Int = 360
-        const val SETTINGS_QUALIFIERS = "w360dp-h860dp-xhdpi"
+        // The settings subwindow content (language/theme/scale/motion/feedback/
+        // gameplay/legal/data) is taller than the default 860dp panel viewport and
+        // scrolls on-device; the store evidence frame captures the FULL column at
+        // 1500dp so no segmented row is half-cut at the bitmap edge.
+        const val SETTINGS_QUALIFIERS = "w360dp-h1500dp-xhdpi"
         const val SETTINGS_WIDTH_PX: Int = 360 * 2
-        const val SETTINGS_HEIGHT_PX: Int = 860 * 2
+        const val SETTINGS_HEIGHT_PX: Int = 1500 * 2
 
         const val DESK_QUALIFIERS = "w1280dp-h860dp-xhdpi"
         const val DESK_WIDTH_PX: Int = 1280 * 2
