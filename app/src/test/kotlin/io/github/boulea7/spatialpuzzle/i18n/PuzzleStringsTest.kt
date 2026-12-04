@@ -54,6 +54,19 @@ class PuzzleStringsTest {
     }
 
     @Test
+    fun wp3CropCopyMatchesContract() {
+        val zh = PuzzleStringsBank.ZH_CN
+        assertEquals("调整裁剪框", zh.cropTitle)
+        assertEquals("拖动框体或滑块，选择正方形区域", zh.cropHint)
+        assertEquals("开始拼图", zh.cropConfirm)
+
+        val en = PuzzleStringsBank.EN_US
+        assertEquals("Adjust crop", en.cropTitle)
+        assertEquals("Drag the frame or slider to choose a square area", en.cropHint)
+        assertEquals("Start puzzle", en.cropConfirm)
+    }
+
+    @Test
     fun localesResolveAndTag() {
         assertEquals("zh-CN", PuzzleLocale.ZH_CN.tag)
         assertEquals("en-US", PuzzleLocale.EN_US.tag)

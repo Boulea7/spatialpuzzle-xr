@@ -62,6 +62,14 @@ data class PuzzleStrings(
     val referenceButton: String,
     val snapLocked: String,
     val pausedHint: String,
+
+    // ---- WP3 裁剪几何（WP6 裁剪屏落地；文案按任务契约钉死） ----
+    /** 裁剪屏标题。 */
+    val cropTitle: String,
+    /** 裁剪操作提示。 */
+    val cropHint: String,
+    /** 裁剪确认按钮（进入开局）。 */
+    val cropConfirm: String,
 )
 
 object PuzzleStringsBank {
@@ -101,6 +109,10 @@ object PuzzleStringsBank {
         referenceButton = "参考图",
         snapLocked = "拼对了",
         pausedHint = "计时已暂停，碎片不可拖动",
+
+        cropTitle = "调整裁剪框",
+        cropHint = "拖动框体或滑块，选择正方形区域",
+        cropConfirm = "开始拼图",
     )
 
     val EN_US: PuzzleStrings = PuzzleStrings(
@@ -138,6 +150,10 @@ object PuzzleStringsBank {
         referenceButton = "Reference",
         snapLocked = "Correct",
         pausedHint = "Timer paused — pieces cannot move",
+
+        cropTitle = "Adjust crop",
+        cropHint = "Drag the frame or slider to choose a square area",
+        cropConfirm = "Start puzzle",
     )
 
     /** 按语言取文案银行；未知值回退中文（默认语言）。 */

@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">空间拼图</string>
+    <!-- WP3 裁剪屏（运行时主表为 i18n/PuzzleStrings.kt，此处供资源/仪器测试引用） -->
+    <string name="crop_title">调整裁剪框</string>
+    <string name="crop_hint">拖动框体或滑块，选择正方形区域</string>
+    <string name="crop_confirm">开始拼图</string>
 </resources>

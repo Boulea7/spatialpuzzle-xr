@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SpatialPuzzle</string>
+    <!-- WP3 crop screen -->
+    <string name="crop_title">Adjust crop</string>
+    <string name="crop_hint">Drag the frame or slider to choose a square area</string>
+    <string name="crop_confirm">Start puzzle</string>
 </resources>
