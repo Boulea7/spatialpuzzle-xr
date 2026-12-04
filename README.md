@@ -1,97 +1,165 @@
 # SpatialPuzzle 空间拼图
 
-一款面向 PICO Space Pro / PICO OS 6 的**离线、无账号、无数据收集**开源空间拼图：
-把你自己的照片（系统照片选择器 / SAF / 分享导入，仅存本机）或内置原创、CC0 图片
-切成 3×3 / 4×4 / 5×5 网格，在原生 Spatial Compose 面板里拖拽拼合，松手按格位
-吸附、内容对位才锁定；规划中的 MR 房间模式把棋盘锚定到真实桌面或墙面。
+一款面向 PICO Space Pro / PICO OS 6 的**离线、无账号、无数据收集**开源空间拼图
+（MIT）。把你自己的照片（系统照片选择器 / SAF / 分享 Intent / GazeDrop 收件箱，
+仅存应用私有目录）或内置 14 张原创、CC0 图片切成 **3×3 / 4×4 / 5×5** 网格，
+在原生 Spatial Compose 白色液态玻璃面板里拖拽/捏合拼合：松手按 0.42 格半径
+吸附，内容对位才逐片锁定，绝不相邻自动合并；带种子洗牌、计时、步数、提示、
+撤销、暂停/恢复、重开、参考图四档、按图按难度最佳纪录与续局存档。反馈包含
+CC0 音效（SoundPool）与触觉预设钩子。MR 房间模式的**纯 Kotlin 平面分类 /
+Frame 构造 / 跟踪恢复状态机 / 射线-坐标桥内核与 58 个几何测试已在仓内**，
+真实 Stage/SpatialView 运行时需 Space Pro 真机，列为后续 deferred 包。
 
-- 包名：`io.github.boulea7.spatialpuzzle`
-- 启动标签：**空间拼图**（SpatialPuzzle）
+- 包名：`io.github.boulea7.spatialpuzzle`（SPEC 第 8 章精确包名）
+- 启动标签：**空间拼图**（SpatialPuzzle）；Launcher Activity
+  `.platform.PuzzleActivity`，`MainPlanarWindow` 元数据 1280×860dp
 - 技术栈：Kotlin 2.1.20 + AGP 8.13.2 + Gradle 8.13 + PICO Spatial SDK BOM 6.3.4
-  （Spatial Compose），JDK 21 本地构建 / JDK 17 云构建，`minSdk 32`、
-  `compileSdk/targetSdk 35`，仅 `arm64-v8a`。
-- 许可证：产品代码与原创生成脚本/物料 **MIT**（见 [LICENSE](LICENSE)）；
-  内置图音为原创或 CC0-1.0（台账随图库包落地 `ASSET_CREDITS.md`）；
-  Noto Sans SC 字体为 SIL OFL 1.1（`tools/fonts/`）。
-- 隐私：见 [PRIVACY.md](PRIVACY.md)。面板切片 Manifest **零 uses-permission、
-  无 INTERNET**；MR 的 `SPATIAL_DATA` 权限留给后续 MR 包且运行时申请、可回退面板。
+  （Spatial Compose），JDK 21 本地构建 / CI JDK 21，`minSdk 32`、
+  `compileSdk/targetSdk 35`，仅 `arm64-v8a`
+- 许可证：产品代码与 `tools/` 脚本、原创生成图片、合成完成音整体 **MIT**
+  （Copyright (c) 2026 Boulea7，见 [LICENSE](LICENSE)）；10 张 CC0 图片、
+  8 条 Kenney CC0 OGG 音效见 [ASSET_CREDITS.md](ASSET_CREDITS.md)；
+  复用的矩阵 MIT 代码与 vendored 几何内核见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)；
+  Noto Sans SC 字体为 SIL OFL 1.1（仅仓库物料脚本使用，不打进 APK）
+- 隐私：见 [PRIVACY.md](PRIVACY.md)。面板 Manifest **零真实
+  `uses-permission`、无 INTERNET**（Photo Picker/SAF/MediaStore 均为系统
+  授权通路）；MR 的 `com.picovr.permission.SPATIAL_DATA` 不在当前 Manifest，
+  待真机 Stage 包在用户进入房间时运行时申请、拒绝可回退面板
 
-> 合规门禁脚本 `scripts/check-ip-gate.sh` 对 `app/`、`store/` 与仓根物料扫描
-> 第三方对标产品名与影视/游戏 IP 词表；调研规格全文在 [docs/SPEC.md](docs/SPEC.md)
+> 合规门禁 `scripts/check-ip-gate.sh` 对 `app/`、`store/` 与仓根物料扫描
+> 第三方对标产品名与影视/游戏 IP 词表；完整调研规格在 [docs/SPEC.md](docs/SPEC.md)
 > （`docs/` 为门禁白名单，其中引用的对标名称仅用于功能调研）。
 
-## 当前进度（按工作包推进）
+## 已交付功能（面板 MVP 第一切片，WP1–WP10）
 
-- **WP1 脚手架与 CI（当前提交）**：可离线构建的 Gradle/Spatial 工程；
-  W1 主拼图桌（`DefaultWindowContainer`，Manifest `MainPlanarWindow` 1280×860dp、
-  最小 960×640）+ W2 图库战绩窗（固定 id `puzzle_gallery`，760×880dp）双窗骨架；
-  暖纸白液态玻璃令牌 `PuzzleTokens`（SPEC §5.1 全色值 + `#211C16` 深色系 +
-  60dp 热区 / 16dp 间距 / 24dp 破坏性间距）；中英双语字符串银行 `PuzzleStrings`
-  与 `res/values*` 资源；原创 Pillow 品牌物料生成器 `tools/make_icon.py`
-  （R1001 三层图标 + SDF 掩码 + 启动器图标 + 1024 图标 / 方海报 / 2560×1440
-  宽海报与详情品牌帧）；Roborazzi 真实 Compose 树截图测试
-  （`SkeletonScreenScreenshotTest`，中英 × W1/W2 四帧）；
-  Vibe Lab 校验器、spatial-lint、零泄漏审计、IP 门禁、许可证扫描脚本与
-  GitHub Actions 三 job（android-tests / spatial-lint / python-tools）。
-- **WP2 领域核心（已提交）**：`domain/puzzle/` 纯 Kotlin、零 Android import
-  （`PuzzleEngine` reducer + `PuzzleModels` / `PuzzleTuning` / `PuzzleClock` /
-  `SnapMath` / `PuzzleIntent` / `PuzzleEvent`），规则钉死 SPEC §2.3/§2.4：
-  READY 首次 Grab 自动开局、吸附半径 0.42 格（边界 0.42 命中 / 0.43 不命中）、
-  吸附≠正确、对位锁定单调且清空该片撤销条目、仅非锁定位置变化入栈（上限 50）、
-  暂停冻结并取消拖拽、暂停缺口不计活跃时长、COMPLETED 当且仅当 n² 全锁、
-  非法意图返回同一 state 与空事件。JVM 测试 33 个领域用例（含
-  `DomainLayerGuardTest` 隔离守卫；n=3/4/5 目标格通关脚本）+ 3 个双语契约用例，
-  全量 `testDebugUnitTest` 共 40 个用例全绿。
-- 后续（WP3+）：`PuzzleLayout` 种子散片/托盘生成与齿边几何、存储与战绩、
-  图片管线与 14 张内置图、Controller/i18n 完整性、W1 对局 UI 与拖拽接入
-  reducer、W2 图库/设置、音效触觉、MR 房间模式（`SnapMath` 的 BoardFrame
-  平面换算与往返测试已就绪；Stage/SPATIAL_DATA/真实平面 spike 待 Space Pro
-  头显与 vendored tracing 内核）、30 分钟 soak 与商店定稿。
+- **双窗口 + 设置 Subwindow + 胶囊**：W1 主拼图桌 `DefaultWindowContainer`
+  （1280×860dp，最小 960×640）与 W2 图库战绩窗 `WindowContainer(id=puzzle_gallery,
+  760×880dp)` 稳定 id 幂等同屏；W1 右侧 360dp 设置 Subwindow；底部状态胶囊；
+  首启三步引导与可关闭提示条；返回路由（完成卡→确认框→设置→引导→图库→
+  Activity）逐层消费，支持 Esc / 手柄 B / OnBackInvoked。
+- **完整对局状态机**（`domain/puzzle/`，纯 Kotlin 零 Android import）：
+  3×3/4×4/5×5、`java.util.Random(seed)` 确定性 Fisher–Yates 托盘顺序与
+  片目标双射；0.42 格吸附半径（边界带）；吸附≠正确，对位才锁定（单调、
+  锁定即清该片撤销条目）；撤销栈上限 50；提示 3s 标记；计时为
+  「已结算活跃时长 + RUNNING 锚点」模型，暂停缺口不计；Restart 同种子/换种子；
+  COMPLETED 当且仅当 n² 全锁并落战绩。
+- **W1 真实对局台**：单一 Canvas + touch slop 拖拽、Jigsaw 齿边裁剪几何、
+  锁定弹簧/金边脉冲、完成卡（新纪录徽章、保存整图到 `Pictures/SpatialPuzzle`
+  经 MediaStore 无需权限、再拼一张/换图/查看战绩）、确认框、暂停层、
+  裁剪屏、参考图四档透明度、控制条与全部语义描述；键盘/手柄等价路由
+  （H/U/P/R/T/G、方向键+Enter、焦点环）。
+- **W2 图库战绩窗**：14 张内置图（10 CC0 + 4 原创生成）网格 + 用户导入图；
+  每图 3/4/5 最佳用时/最少步数与完成数、最近 20 局；四导入通道
+  （Photo Picker / SAF / 分享 Intent / GazeDrop 目录）+ 坏 URI/选择器
+  失败横幅；用户图删除（私有副本 + 索引）；战绩页与清除全部数据。
+- **数据层**：`AtomicJsonStore`（tmp+fsync+旧主→`.bak`+原子 rename+
+  `*.corrupt-*` 隔离）、`PuzzleSaveStore` 恢复链（主→bak→隔离新局）、
+  `PuzzleRecordsStore`（500 上限、坏条跳过）、`PuzzleCodec`（schemaVersion=1、
+  真实 org.json 测试依赖）、`SettingsPrefs`（SharedPreferences）与
+  `PuzzleSettings.coerced()` 档位钳制。
+- **双语与视觉**：所有用户可见字符串经 `i18n/PuzzleStrings.kt` 中英银行
+  （缺键即编译错误 + I18nCompletenessTest 扫描主源码无表外 CJK 字面量）；
+  暖纸白液态玻璃令牌、三主题（浅色/深色/高对比）、三档字号、减少动效；
+  可点元素 ≥60dp、间距/破坏性间距契约；spatial-lint strict 0。
+- **音频与触觉（WP9）**：`audio/PuzzleSoundPlayer` 应用级 SoundPool
+  （maxStreams=12、`USAGE_ASSISTANCE_SONIFICATION`、AssetFileDescriptor
+  预加载、全 try/catch 静默降级、release）；`AudioCueMapping` 纯表
+  （CLICK .25 / GRAB .3 / SNAP .4 / LOCK confirmation .5 + wood .35 /
+  HINT .3 / COMPLETE 合成琶音 .6 / ERROR .3，暂停重开 click_003 .3）；
+  `SoundPuzzlePort` 实时读音效开关与音量并实现控制器 `PuzzleSoundPort`。
+  `spatial/SpatialHapticFeedback`（改编自矩阵 MIT helper）+
+  `HapticPreset`/`PuzzleHapticPresets`（GRAB 32/220/14、SNAP 45/180/18、
+  LOCK 60/160/22、完成 LOCK 双脉冲 90ms，区间钳制）+ `HapticPuzzlePort`
+  （读 `hapticsEnabled`、平台调用 try/catch、Compose attach）；两 WindowContainer
+  注入 `LocalControllerHapticConfiguration provides ZeroHoverBuzzHapticConfiguration`。
+- **MR 纯 Kotlin 内核（WP9，deferred 真机运行时）**：`mr/PlaneCandidate.kt`
+  （PlaneKind 分类、0.6 m² 门槛、1.96 m² 优选、桌面 y 0.6–1.1 / 墙中心
+  y 0.8–1.8、score + id tie-break）、`mr/BoardFrameFactory.kt`（水平
+  normal=(0,1,0)；垂直 up=(0,1,0)、normal 朝玩家、right=up×normal 右手系、
+  中心沿 normal 抬 1mm、宽高=boardMeters）、`mr/PlaneRecovery.kt`
+  （SEARCHING/TRACKING/RECOVERING/FAILED；300ms stale/移除→RECOVERING
+  保留最后 frame；5000ms 宽限；搜索 3500ms 超时）、`mr/MrCoordinateBridge.kt`
+  （vendored 有界射线/多边形求交 + SnapMath 归一化，往返 <1e-6）；
+  `mr/vendored/{measure,tracing}` 快照自 tracing-table-xr
+  SHA `6223af34aed4cf79429edf750eaa26dbd5cac621`（MIT，带
+  SPATIALPUZZLE-VENDOR 头与 THIRD_PARTY_NOTICES 登记）。**不包含**
+  Stage/SpatialView/AttachmentPanel 运行时代码——那需要 Space Pro 真机与
+  SPATIAL_DATA 权限，是后续真机包。
+- **长稳与压力（WP10）**：`state/SoakSimulationTest` 45 虚拟分钟种子浸泡
+  （固定种子 20261204、1018 意图、8 局三档通关、34 暂停对、22 撤销、
+  43 提示、9 存档往返、3 损坏注入、两遍确定性哈希一致、墙钟 ~0.1s）；
+  `state/PuzzleMonkeyStressTest` 200,000 随机意图（117 次随机 n 重建、
+  全不变量、墙钟 ~0.5s）；`platform/ManifestGateTest` 钉死零权限 Manifest；
+  `docs/SOAK_CHECKLIST.md` 真机 30 分钟协议与本次模拟真实输出。
 
-本仓当前是**脚手架 + 领域层**阶段：应用可构建、可在 PICO 模拟器/头显安装启动
-并看到双窗骨架；纯 Kotlin 对局规则已由 40 个 JVM 测试锁定，但可玩的拖拽 UI
-在后续工作包接入；README 与 `vibelab.yaml` 只描述已存在的代码与物料。
+## 测试结果（2026-12-04 本机 Temurin 21 离线）
 
-## 本地构建（离线矩阵基线）
+- `./gradlew --offline clean testDebugUnitTest assembleDebug assembleRelease`
+  全绿；JVM 单测 **261 个用例、0 失败、0 错误**（统计自
+  `app/build/test-results/testDebugUnitTest/*.xml`），覆盖领域状态机/几何、
+  数据 codec/Store、i18n 契约、UI 路由/语义/窗口契约、音频映射与资产台账、
+  触觉预设、vendored 几何、MR 四个内核、Soak/Monkey、Manifest 门禁，以及
+  Roborazzi + Robolectric 真实 Compose 树截图（PNG 经 IHDR 尺寸与人工
+  目检）。
+- Soak / Monkey 真实摘要见 [docs/SOAK_CHECKLIST.md](docs/SOAK_CHECKLIST.md) §5。
+- `node tools/spatial-lint/cli.mjs --strict --ignore tools/spatial-lint/test .`
+  0 error / 0 warning；`scripts/check-ip-gate.sh`、`scripts/zero-leak-audit.sh`、
+  `scripts/verify-licenses.sh` 退出 0；`python3 -I tools/build_gallery.py --check`
+  PASS；`python3 -I -m unittest discover -s tools` 全绿；
+  vibelab 校验器 `FAIL 0`。
 
-需要 JDK 21 与 Android SDK（Platform 35、Build-Tools 35.0.0）。本机路径按
-`$HOME` 书写，不写入任何已提交文件：
+## 本地构建与测试（离线矩阵基线）
+
+需要 JDK 21 与 Android SDK（Platform 35、Build-Tools 35.0.0）。路径按
+`$HOME` 书写，不写入已提交文件：
 
 ```sh
 export JAVA_HOME="$HOME/.local/share/mise/installs/java/temurin-21"
 export ANDROID_HOME="$HOME/Library/Android/sdk"
 
-# 全量单测 + Debug APK（离线；首次需本机 Gradle 缓存已有矩阵依赖）
-./gradlew --offline clean testDebugUnitTest assembleDebug
+# 全量清理 + 单测 + Debug/Release APK（离线；依赖已在本机 Gradle 缓存）
+./gradlew --offline clean testDebugUnitTest assembleDebug assembleRelease
 
-# 仅领域层测试
+# 仅跑 WP10 长稳/猴子/Manifest 门禁
 ./gradlew --offline :app:testDebugUnitTest \
-  --tests "io.github.boulea7.spatialpuzzle.domain.puzzle.*"
+  --tests "io.github.boulea7.spatialpuzzle.state.SoakSimulationTest" \
+  --tests "io.github.boulea7.spatialpuzzle.state.PuzzleMonkeyStressTest" \
+  --tests "io.github.boulea7.spatialpuzzle.platform.ManifestGateTest"
 
-# 渲染骨架截图到 store/screens/real-*.png（Roborazzi + Robolectric）
-./gradlew --offline :app:recordStoreScreens
+# 仅 WP9 音频/触觉/MR 纯逻辑
+./gradlew --offline :app:testDebugUnitTest \
+  --tests "io.github.boulea7.spatialpuzzle.audio.*" \
+  --tests "io.github.boulea7.spatialpuzzle.spatial.PuzzleHapticPresetsTest" \
+  --tests "io.github.boulea7.spatialpuzzle.mr.*"
 
-# Release（默认产出未签名 app-release-unsigned.apk；
-# 仅本机头显测试时加 -Pvibelab.localDebugSigning=true 用 debug keystore 签名）
-./gradlew --offline assembleRelease
+# 渲染真实 Compose 截图到 store/screens/real-*.png（Roborazzi + Robolectric）
+./gradlew --offline :app:recordPuzzleScreens
 ```
 
-`local.properties`（含 `sdk.dir=...`）仅本机存在且已被 `.gitignore` 忽略；
-云构建与 CI 自行提供 `ANDROID_HOME`。
+`local.properties`（仅 `sdk.dir=...`）只在本机存在且已被 `.gitignore`
+忽略；CI 与 Vibe Lab 云构建自行提供 `ANDROID_HOME`。Release 默认产出未签名
+`app/build/outputs/apk/release/app-release-unsigned.apk`；仅本机头显测试时
+加 `-Pvibelab.localDebugSigning=true` 用 debug keystore 签名。
 
-## 静态门禁与工具
+## 工具、素材与门禁
 
 ```sh
 # Spatial UI / 人体工学好规（strict：warning 也失败）
 node tools/spatial-lint/cli.mjs --strict --ignore tools/spatial-lint/test .
 
-# Vibe Lab 清单/物料/仓库规则（FAIL 必须为 0；WARN 仅 local.properties 等预期项）
-# 上游校验器在 vibelab-starter 仓；仓内也 vendored 了同版 tools/vibelab_check.py
-python3 -I "$HOME/Developer/Personal/vibelab-starter/tools/vibelab_check.py" .
+# 图片台账与 14 图一致性（标准库）
+python3 -I tools/build_gallery.py --check
+# 重新生成 4 张原创图片（需 Pillow）与完成琶音（纯标准库，固定种子可复现）
+uv run --with pillow python3 tools/gen_puzzle_art.py
+python3 -I tools/gen_puzzle_audio.py
 
-# 仓库自带校验器与其 Python 单测
-python3 -I tools/vibelab_check.py .
+# Python 工具单测
 python3 -I -m unittest discover -s tools
+
+# Vibe Lab 清单校验（上游 starter 与仓内 vendored 两版）
+python3 -I "$HOME/Developer/Personal/vibelab-starter/tools/vibelab_check.py" . \
+  --apk app/build/outputs/apk/release/app-release-unsigned.apk
+python3 -I tools/vibelab_check.py . --apk app/build/outputs/apk/release/app-release-unsigned.apk
 
 # 合规门禁
 bash scripts/check-ip-gate.sh
@@ -99,39 +167,73 @@ bash scripts/zero-leak-audit.sh
 bash scripts/verify-licenses.sh
 ```
 
-重新生成品牌物料（产物已入库，构建不依赖 Pillow）：
-
-```sh
-uv run --with pillow python tools/make_icon.py
-```
+`tools/` 还包含 `make_icon.py` / `make_store_assets.py`（R1001 三层图标、
+海报、详情帧）与 `spatial-lint/`（CE-001..CE-016 / SP-* 规则）。
+商店物料与 `vibelab.yaml` 的描述只声明代码中已存在的能力；MR Stage 未交付
+不在商店文案中声明 mixed_reality。
 
 ## 仓库结构（节选）
 
 ```
 app/src/main/kotlin/io/github/boulea7/spatialpuzzle/
-  PuzzleApplication.kt        # Application：launch(::spatialPuzzleApp) + 生命周期 flush 钩子
-  app/SpatialPuzzleApp.kt     # W1 DefaultWindowContainer + W2 puzzle_gallery WindowContainer
-  app/PuzzleWindowIds.kt
-  platform/PuzzleActivity.kt  # SpatialLaunchActivity + OnBackInvoked 回调（WP6 接 BackRouter）
-  tokens/PuzzleTokens.kt      # SPEC §5.1 色板 / 热区 / 间距 / 窗口尺寸
-  i18n/PuzzleStrings.kt       # 中英双语数据类银行 + forLocale（含 WP2 状态机文案）
-  domain/puzzle/              # 纯 Kotlin 领域核心：模型/调参/时钟/SnapMath/Intent/Event/Engine
-  ui/PuzzleDeskSkeleton.kt   # W1 骨架（品牌 Canvas、图库钮、语言切换、占位卡）
-  ui/GalleryWindowSkeleton.kt  # W2 骨架（能力占位行）
-  ui/BrandMark.kt             # 原创 Canvas 品牌齿片与棋盘预览
-app/src/test/kotlin/.../domain/puzzle/  # Engine 20 不变量 + SnapMath 7 + Clock 5 + 分层守卫
-app/src/test/kotlin/.../i18n/          # 双语逐字契约
-app/src/test/kotlin/.../screenshot/  # Roborazzi 真实 Compose 树截图测试
-tools/                        # vibelab_check、spatial-lint、make_icon、fonts/
+  PuzzleApplication.kt        # Application：PuzzleController.start + launch 窗口图 + onStopped flush
+  app/                        # PuzzleController（唯一意图入口/事件→端口/存档合并）、PuzzleSettings、
+                              #   SpatialPuzzleApp（两 WindowContainer + 触觉配置注入）、PuzzleUiState
+  domain/puzzle/              # 纯 Kotlin 核心：Engine/Models/Intent/Event/Layout/SnapMath/Clock/Tuning
+  domain/records/             # BestStats 聚合、PuzzleRecord
+  data/                       # Codec、Save/Records/Gallery  Store、AtomicJsonStore、图片管线/导入
+  i18n/PuzzleStrings.kt       # 中英双语数据类银行（含 MR 预留键）
+  tokens/PuzzleTokens.kt      # 白色液态玻璃色板/热区/间距/窗口尺寸
+  ui/                         # PuzzleDesk/BoardCanvas/ControlBar/GalleryWindow/SettingsSubwindow/
+                              #   CompleteCard/Onboarding/Crop/Records/Screenshot 无关的生产 UI
+  platform/                   # PuzzleActivity、Photo Picker/SAF 桥、SettingsPrefs、MediaStoreSaver
+  audio/                      # AudioCueMapping（纯表）、PuzzleSoundPlayer（SoundPool）、SoundPuzzlePort
+  spatial/                    # SpatialHapticFeedback + PuzzleHapticPresets + HapticPuzzlePort
+  mr/                         # PlaneCandidate/PlaneSelector、BoardFrameFactory、PlaneRecovery、
+                              #   MrCoordinateBridge；vendored/{measure,tracing} 几何快照
+app/src/main/assets/
+  gallery/                    # 14 张内置图 + gallery.json
+  audio/                      # 8 条 Kenney CC0 OGG + complete_arpeggio.wav（脚本合成）
+  legal/                      # 四份法律/许可文本
+app/src/test/kotlin/.../
+  domain/ data/ i18n/ ui/ app/ platform/ audio/ spatial/ mr/   # 单元/契约/门禁测试
+  screenshot/                 # Roborazzi 真实 Compose 树截图
+  state/SoakSimulationTest.kt、PuzzleMonkeyStressTest.kt        # WP10 长稳/猴子
+  sim/                        # PuzzleSimulator(AutoPlayer/SimClock)、PuzzleMonkey、PuzzleInvariants（不进 APK）
+tools/                        # build_gallery/gen_puzzle_art/gen_puzzle_audio/make_icon/make_store_assets、
+                              #   vibelab_check.py + 单测、spatial-lint/
 scripts/                      # check-ip-gate / zero-leak-audit / verify-licenses
-store/                        # R1001 源位图、图标、海报、详情帧、screens/
+store/                        # 图标/海报/详情帧与 screens/real-*.png（截图管线产物）
 docs/SPEC.md                  # 完整建造规格（仓内工作副本）
+docs/SOAK_CHECKLIST.md        # 30 分钟真机浸泡协议 + JVM 模拟真实结果
+.github/workflows/ci.yml      # android-tests / spatial-lint / python-tools / release-checks
 ```
+
+## MR 路线图（如实状态）
+
+1. **已就位（WP9）**：平面候选分类与默认选择、桌面/墙面 BoardFrame 基向量
+   构造、跟踪丢失/恢复/超时 reducer、射线↔归一化坐标桥、vendored 有界几何，
+   全部纯 Kotlin + JVM 测试；MR 双语键已在字符串表。
+2. **待真机包（deferred）**：PICO Spatial Stage / Mixed Stage 生命周期与
+   PlaneTracking provider 接入、`SPATIAL_DATA` 运行时权限（授予/拒绝路径）、
+   AttachmentPanel 棋盘与 ≤27 散片实体、手柄射线/裸手通道接
+   `MrCoordinateBridge` → 同一 `SnapMath.snapCell` → PuzzleEngine、
+   `PuzzleRoomRuntime.close()` 资源释放、Day2 面板数量/90Hz spike 与
+   30 分钟 MR 轮（见 [docs/SOAK_CHECKLIST.md](docs/SOAK_CHECKLIST.md) R6）。
+   在此之前，评审路径以面板双窗完整玩法为准（`vibelab.yaml` review_notes）。
 
 ## 提交与协作约定
 
-- 提交信息使用 `feat:/fix:/test:/docs:/chore:` 前缀，不带联名尾注；
-- 不 push、不加 remote/tag、不运行 adb（真机安装/佩戴/提交由使用者本人执行）；
-- 领域层 `domain/puzzle/` 零 Android import，时钟与随机源注入，JVM 可测；
-- 所有用户可见字符串走中英双语表；可点元素 ≥ 60dp 并提供 contentDescription，
+- 提交信息使用 `feat:/fix:/test:/docs:/chore:` 前缀，不带 Co-Authored-By
+  或任何其他 trailer；不 push、不加 remote/tag、不运行 adb
+  （真机安装/佩戴/提交由使用者本人执行）。
+- 所有 Git 命令对本仓使用 `git -C <repo>`；提交身份取本仓 local config
+  （与矩阵兄弟仓一致的个人身份）。
+- `domain/puzzle/` 与 `mr/` 纯内核零 Android import（`mr/vendored` 同为
+  纯 Kotlin），时钟与随机源注入，JVM 可测；Android 平台代码只在
+  `audio/`、`spatial/`（Compose/SDK 边界）、`platform/`、`data/`。
+- 所有用户可见字符串走中英双语表；可点元素 ≥60dp 并带 contentDescription，
   每个 gaze/pinch 动作都有键盘/手柄等价通道。
+- 新增素材/依赖必须同步 `ASSET_CREDITS.md` / `THIRD_PARTY_NOTICES.md` 并过
+  对应门禁；内置素材只用 CC0-1.0 或本项目原创（生成脚本在 `tools/`），
+  不引入任何第三方游戏/影视 IP 名称、角色、美术或音效。

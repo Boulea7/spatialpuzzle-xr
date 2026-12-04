@@ -2,29 +2,31 @@
 # 空间拼图 SpatialPuzzle — PICO Vibe Lab / PICO Space Program 提交清单底稿
 # 规则依据：vibelab-starter/tools/vibelab_rules.json（证据基准 2026-12-04）。
 # 自检（仓根）：
-#   python3 -I /Users/ln/Developer/Personal/vibelab-starter/tools/vibelab_check.py .
-# WP8 起清单描述已落地的 W1 可玩对局台 + W2 图库战绩窗 + 设置 Subwindow；
-# MR 房间 Stage（真机平面/散片）为后续工作包，不在本清单声明 mixed_reality。
+#   python3 -I tools/vibelab_check.py . --apk app/build/outputs/apk/release/app-release-unsigned.apk
+#   python3 -I "$HOME/Developer/Personal/vibelab-starter/tools/vibelab_check.py" . \
+#     --apk app/build/outputs/apk/release/app-release-unsigned.apk
+# WP10 定稿：描述只声明代码中已交付的面板 MVP（WP1–WP10，含 WP9 音频/触觉/MR
+# 纯内核与 WP10 浸泡/猴子/Manifest 门禁）；MR 真机 Stage 未交付，不声明
+# mixed_reality，features 仅 controller_support。测试数 261 取自 test-results XML。
 # =============================================================================
 
 app:
   id: null
   name: "空间拼图 SpatialPuzzle"
-  slogan: "把照片拼回房间：离线开源的 PICO 空间拼图，真实拖拽吸附、对位锁定与图库战绩双窗已就位。"
-  # 1-1000 字符；Markdown 仅允许 H1-H3、加粗、列表、超链接、代码块。
+  slogan: "离线开源 PICO 空间拼图：真实拖拽吸附、对位锁定、CC0 音效触觉，双窗图库战绩，零权限无网络。"
+  # 1-1000 代码点；Markdown 仅允许 H1-H3、加粗、列表、超链接、代码块。
   # 首行为 PICO Space Program 参赛前缀（位置提交前按当期赛事表单/FAQ 复核）。
   description: |
     【PICO Space Program 参赛作品】
-    空间拼图 SpatialPuzzle 是面向 PICO Space Pro / PICO OS 6 的开源空间拼图（MIT）：把自己的照片或内置 14 张原创、CC0 图片切成 3×3、4×4、5×5 网格，在原生 Spatial Compose 面板中拖拽、按格吸附、对位锁定，带齿边/方片、参考图、有限提示、完成结算与保存。
+    空间拼图 SpatialPuzzle 是面向 PICO Space Pro / PICO OS 6 的开源空间拼图（MIT）：把自己的照片（系统选择器/SAF/分享/GazeDrop 四通道，仅存本机）或内置 14 张原创、CC0 图片切成 3×3、4×4、5×5 网格，在原生 Spatial Compose 白色液态玻璃面板中拖拽、0.42 格吸附、内容对位才逐片锁定，绝不相邻自动合并；带种子洗牌、计时、步数、提示、撤销、暂停/重开、参考图四档、按图按难度最佳纪录与杀进程续局。
 
-    0.1.0 已交付完整面板玩法与双窗，均有离线测试与真实截图证据：
-    - Gradle 8.13 / AGP 8.13.2 / Kotlin 2.1.20 + PICO Spatial BOM 6.3.4 离线工程，JDK 21 单测与 assembleDebug 通过；
-    - W1 主拼图桌（1280×860dp，最小 960×640）：单一 Canvas、touch slop 拖拽、Jigsaw 齿边裁剪、锁定弹簧+金边脉冲、键盘/手柄等价路由与焦点环、裁剪屏、完成卡、确认框、暂停层、三步引导与底部胶囊；
-    - W2 图库战绩窗（id puzzle_gallery，760×880dp）：14 内置图+用户图双列网格、每图 3/4/5 最佳用时/步数、四导入通道与失败重试横幅、删除确认、最佳+完成数+最近 20 局；
-    - 360dp 设置 Subwindow：中英即时切换、三主题、三档字号、减动效、音效音量/触觉、齿边/透明度、四份法律文档、清除数据；
-    - 暖纸白液态玻璃令牌、60dp 热区、中英双语表；Roborazzi 九帧截图 IHDR 断言，spatial-lint strict、vibelab_check、IP/零泄漏/许可门禁。
+    0.1.0 已交付完整面板玩法（WP1–WP10），均有测试与截图证据：
+    - W1 主拼图桌 1280×860dp：单一 Canvas 拖拽、Jigsaw 齿边裁剪、锁定弹簧金边、完成卡/保存整图、三步引导与底部胶囊；键盘/手柄/凝视捏合等价路由与焦点环；
+    - W2 图库战绩窗 760×880dp：14 内置图加用户图、每图 3/4/5 最佳与最近 20 局、四导入通道与失败横幅、删除与清数据；360dp 设置 Subwindow：中英即时、三主题三档字号、减动效、音量与触觉开关、齿边/透明度、法律文档；
+    - WP9 反馈与 MR 内核：8 条 Kenney CC0 OGG 加固定种子合成琶音经 SoundPool 按七类 cue 固定增益播放；抓取/吸附/锁定触觉预设与完成双脉冲、两窗 Zero-Hover 配置注入；MR 平面分类/BoardFrame/恢复状态机/坐标桥纯 Kotlin 内核加 vendored 几何与 58 个测试；
+    - WP10 长稳：45 虚拟分钟种子浸泡（1018 意图、8 局三档通关、配额与损坏恢复、两遍哈希一致）、20 万意图猴子、Manifest 零权限门禁；JVM 单测 261 个全绿，spatial-lint strict 0，vibelab_check FAIL 0。
 
-    面板 Manifest 零 uses-permission、无 INTERNET；无网络/账号/收集，图片仅经系统选择器/SAF 进入私有目录。MR 房间模式纯 Kotlin 逻辑与测试已在仓内，真机 Stage 后续交付。
+    面板 Manifest 零 uses-permission、无 INTERNET、allowBackup=false；无网络/账号/收集。MR 真机 Stage（SPATIAL_DATA、平面追踪与散片运行时）需 Space Pro 真机，列为后续包，本清单不声明 mixed_reality。
 
   # CLI yaml 路线：去重后必须恰好 1 个官方预设键；休闲益智类取 casual_puzzle。
   tags:
@@ -41,37 +43,14 @@ app:
 version:
   name: "0.1.0"
   notes: |
-    0.1.0 面板模式完整玩法版本（WP1-WP8）：
-    - WP1 可离线构建的 Gradle/Spatial 工程与 CI 三 job、R1001 三层图标与品牌物料；
-    - WP2-WP6 纯 Kotlin 拼图状态机（3×3/4×4/5×5、种子布局、齿边几何、吸附/锁定、
-      计时/步数/提示/撤销）、JSON 存档与战绩聚合、14 张 CC0/原创图库与本地导入管线、
-      单一 PuzzleController + 完整中英双语表 + 三主题液态玻璃；
-    - WP7 W1 对局台：Canvas 拖拽吸附、Jigsaw 齿边裁剪、锁定弹簧/金边脉冲、
-      键盘手柄等价路由、裁剪屏、完成卡与确认框、真实 Roborazzi 帧；
-    - WP8 W2 图库战绩窗（网格/最佳标记/四导入/删除/战绩页）、360dp 设置
-      Subwindow（语言/主题/字号/动效/音效触觉/齿边/透明度/法律/清数据）、
-      底部状态胶囊、三步引导、空错态与 detail-1..3 商店合成帧；
-    - 门禁：testDebugUnitTest 全绿（含 GallerySelectionControllerTest、
-      WindowIdContractTest、SemanticsWiringGateTest 与九帧截图 IHDR 断言）、
-      recordPuzzleScreens、spatial-lint strict 0、vibelab_check FAIL 0、
-      check-ip-gate、zero-leak-audit、verify-licenses。
-    MR 房间 Stage（SpatialPuzzleRoom，需真机与 SPATIAL_DATA 权限）为后续包。
+    0.1.0 面板 MVP（WP1–WP10）：完整可玩的 3×3/4×4/5×5 空间拼图——纯 Kotlin 状态机（种子布局、0.42 吸附、对位锁定单调、撤销≤50、提示、活跃计时、暂停/重开）、原子 JSON 存档与 bak/隔离恢复链、500 条战绩；W1 对局台（Canvas 拖拽、齿边、锁定动效、完成卡/保存、裁剪、引导、胶囊、键盘手柄等价）、W2 图库战绩窗（14 CC0/原创图+四通道导入+最佳/最近 20 局）、360dp 设置 Subwindow、中英双语、三主题三档字号、Roborazzi 真实截图。
+    WP9：9 个音频资产（8 Kenney CC0 OGG + 固定种子合成琶音 WAV）经 SoundPool 按固定增益表播放；触觉预设（GRAB/SNAP/LOCK + 完成双脉冲，区间钳制）与两窗 Zero-Hover 注入；MR 平面分类/BoardFrame/恢复状态机/坐标桥纯内核加 vendored 几何（SHA 6223af3）与 58 测试；MR 真机 Stage deferred。
+    WP10 真实模拟结论（docs/SOAK_CHECKLIST.md §5）：SoakSimulationTest seed=20261204、45 虚拟分钟、1018 意图、8 局三档通关（3 档 4/4 档 2/5 档 2）、暂停对 34、撤销 22、提示 43、存档往返 9、损坏注入 3（含 RESET_CORRUPT）、两遍 hash=-2089233744 一致、墙钟 106ms；PuzzleMonkeyStressTest 200000 意图、重建 117、无异常、hash=-1152862920、524ms；ManifestGateTest 8 项钉死零权限与 R1001。
+    门禁（Temurin 21 离线）：clean testDebugUnitTest 261 用例 0 失败（XML 统计），clean assembleDebug/assembleRelease 成功；spatial-lint strict 0/0；IP/零泄漏/许可门禁、build_gallery --check、tools 53 单测全绿；两版 vibelab_check FAIL 0。
   review_notes: |
-    当前评审路径（PICO Space Pro 或官方模拟器；手柄/凝视捏合/键盘均可操作
-    PICO 标准按钮）：安装 Debug APK 启动后进入 W1 暖纸白拼图桌，首启显示三步
-    引导（可跳过）；点右上角「图库 / Gallery」经 LocalSpatialNavigator 幂等打开
-    W2 图库战绩窗（puzzle_gallery，760×880dp），两窗可同屏。在图库点选一张
-    内置图（卡片显示 3/4/5 最佳标记）→ 选难度 →「开始拼图」（有未完成局时弹
-    自动保存确认）；W1 中拖拽碎片靠近格位吸附、对位锁定（松绿对勾 + 金边），
-    可用 H 提示、U 撤销、P 暂停、R 重开、G 开图库、T 切参考图、Esc/手柄 B
-    逐层返回；完成后看结算卡、新纪录徽章并可保存整图到相册。W1 右上角设置
-    打开右侧 360dp Subwindow，可即时切中英/主题/字号、调音量与开关触觉、
-    切齿边、看四份法律文档、清除全部数据；底部 Augment 胶囊显示难度·计时·
-    锁定进度。本地验证：
-    JAVA_HOME=$HOME/.local/share/mise/installs/java/temurin-21
-    ANDROID_HOME=$HOME/Library/Android/sdk
-    ./gradlew --offline testDebugUnitTest assembleDebug。
-    真机 MR 平面/散片模式待后续 Stage 验证。
+    评审路径（PICO Space Pro 或官方模拟器；手柄/凝视捏合/键盘均可操作 PICO 标准按钮）：安装 Debug APK 启动即入 W1 暖纸白拼图桌，首启三步引导可跳过；点右上「图库 / Gallery」经 LocalSpatialNavigator 幂等打开 W2（puzzle_gallery，760×880dp），两窗同屏。图库选内置图（卡片有 3/4/5 最佳标记）→ 选难度 →「开始拼图」（有未完成局弹自动保存确认）；W1 拖拽碎片近格吸附、对位锁定（松绿对勾加金边），可听 CC0 音效并感受抓取/锁定触觉；H 提示、U 撤销、P 暂停、R 重开、G 图库、T 参考图、Esc/手柄 B 逐层返回；完成看结算卡/新纪录并可保存整图。右上设置开 360dp Subwindow：中英即时、三主题/字号、音量与触觉开关、齿边/透明度、法律文档、清数据；底部胶囊显示难度·计时·锁定进度。
+    自动化面板评审路径：SoakSimulationTest 以固定种子驱动真实 PuzzleEngine 加真实 PuzzleCodec/PuzzleSaveStore/PuzzleRecordsStore（TemporaryFolder），45 虚拟分钟覆盖三档通关、暂停/撤销/提示/重开/语言与设置切换、9 次存档往返与 3 次损坏恢复，两遍意图摘要与状态哈希一致；PuzzleMonkeyStressTest 20 万随机意图无异常且七项不变量成立。
+    本地验证：JAVA_HOME=$HOME/.local/share/mise/installs/java/temurin-21 ANDROID_HOME=$HOME/Library/Android/sdk ./gradlew --offline testDebugUnitTest assembleDebug。真机 MR 平面/散片 Stage 待后续包。
 
 build:
   repo_url: https://github.com/Boulea7/spatialpuzzle-xr
@@ -82,8 +61,9 @@ build:
   # 子代理模型由运行环境分配；关键状态机评审由主代理执行。
   ai_model: "Claude Code 多代理工作流（工作包子代理实现，模型由运行环境分配）"
   # 校验器要求 features 至少一个合法枚举。WP7/WP8 已落地完整键盘/手柄等价路由
-  # （BoardKeyRouting + 焦点环 + OnBackInvoked 逐层返回），如实取
-  # controller_support；手势/视线/混合现实等 MR Stage 能力后续包再声明。
+  # （BoardKeyRouting + 焦点环 + OnBackInvoked 逐层返回），WP9 补齐控制器触觉
+  # 配置注入，如实取 controller_support；手势/视线/混合现实等 MR Stage 能力
+  # （仅纯内核已测）后续真机包再声明。
   features:
     - controller_support
   teammates: []

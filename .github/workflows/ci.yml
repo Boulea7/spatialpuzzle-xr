@@ -8,7 +8,7 @@ on:
 
 jobs:
   android-tests:
-    name: Android unit tests & debug APK
+    name: Android unit tests & debug/release APK
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -28,8 +28,8 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Run unit tests and assemble debug APK
-        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
+      - name: Run unit tests and assemble debug + release APKs
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
 
       - name: Upload test results
         if: always()
@@ -38,6 +38,14 @@ jobs:
           name: test-results
           path: app/build/test-results/testDebugUnitTest/*.xml
           if-no-files-found: ignore
+
+      - name: Upload release unsigned APK for release-checks
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-apk
+          path: app/build/outputs/apk/release/
+          if-no-files-found: error
 
   spatial-lint:
     name: spatial-lint strict (0 error / 0 warning)
@@ -68,4 +76,55 @@ jobs:
         run: python3 -I -m unittest discover -s tools
 
       - name: Byte-compile Python tools
-        run: python3 -I -m py_compile tools/vibelab_check.py tools/test_vibelab_check.py tools/make_icon.py
+        run: python3 -I -m py_compile tools/vibelab_check.py tools/test_vibelab_check.py tools/make_icon.py tools/gen_puzzle_audio.py tools/gen_puzzle_art.py tools/build_gallery.py
+
+  release-checks:
+    name: Release gates (vibelab --apk, IP/leak/license, gallery, tools)
+    runs-on: ubuntu-24.04
+    needs: android-tests
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Android build-tools (zipalign / ELF checks)
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n1)"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Download release APK built by android-tests
+        uses: actions/download-artifact@v4
+        with:
+          name: release-apk
+          path: app/build/outputs/apk/release/
+
+      - name: Gallery ledger check (stdlib only)
+        run: python3 -I tools/build_gallery.py --check
+
+      - name: Python tools unit tests
+        run: python3 -I -m unittest discover -s tools
+
+      - name: IP / competitor-name gate
+        run: bash scripts/check-ip-gate.sh
+
+      - name: Zero-leak audit
+        run: bash scripts/zero-leak-audit.sh
+
+      - name: License / network-library gate (online dependency resolution on CI)
+        run: bash scripts/verify-licenses.sh --online
+
+      - name: Vibe Lab checker against the release unsigned APK (FAIL must be 0)
+        run: python3 -I tools/vibelab_check.py . --apk app/build/outputs/apk/release/app-release-unsigned.apk
