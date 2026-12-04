@@ -5,4 +5,17 @@
     <string name="crop_title">Adjust crop</string>
     <string name="crop_hint">Drag the frame or slider to choose a square area</string>
     <string name="crop_confirm">Start puzzle</string>
+    <!-- WP4 gallery & records / save recovery / clear data -->
+    <string name="records_title">Gallery &amp; Records</string>
+    <string name="best_time">Best time</string>
+    <string name="best_moves">Best moves</string>
+    <string name="completed_count">Completed</string>
+    <string name="recent_games">Recent games</string>
+    <string name="new_record_time">New best time</string>
+    <string name="new_record_moves">New best moves</string>
+    <string name="records_empty">Complete your first puzzle and best records will appear here</string>
+    <string name="save_corrupt">Save corrupted — recovered from backup or a new game started</string>
+    <string name="clear_data">Clear all data</string>
+    <string name="clear_data_confirm">This deletes saves, records and imported images; settings are kept. Continue?</string>
+    <string name="clear_data_done">All data cleared</string>
 </resources>

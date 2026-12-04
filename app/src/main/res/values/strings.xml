@@ -5,4 +5,17 @@
     <string name="crop_title">调整裁剪框</string>
     <string name="crop_hint">拖动框体或滑块，选择正方形区域</string>
     <string name="crop_confirm">开始拼图</string>
+    <!-- WP4 图库战绩 / 存档恢复 / 清除数据 -->
+    <string name="records_title">图库与战绩</string>
+    <string name="best_time">最佳用时</string>
+    <string name="best_moves">最少步数</string>
+    <string name="completed_count">完成局数</string>
+    <string name="recent_games">最近对局</string>
+    <string name="new_record_time">新纪录 · 用时</string>
+    <string name="new_record_moves">新纪录 · 步数</string>
+    <string name="records_empty">完成第一局后，最佳纪录会出现在这里</string>
+    <string name="save_corrupt">存档损坏，已从备份恢复或已开新局</string>
+    <string name="clear_data">清除全部数据</string>
+    <string name="clear_data_confirm">将删除存档、战绩与导入图片（设置保留），确定？</string>
+    <string name="clear_data_done">已清除全部数据</string>
 </resources>

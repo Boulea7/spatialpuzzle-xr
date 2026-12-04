@@ -70,6 +70,23 @@ data class PuzzleStrings(
     val cropHint: String,
     /** 裁剪确认按钮（进入开局）。 */
     val cropConfirm: String,
+
+    // ---- WP4 战绩 / 存档恢复 / 清除数据（W2 RecordsView 与确认卡落地） ----
+    val recordsTitle: String,
+    val bestTime: String,
+    val bestMoves: String,
+    val completedCount: String,
+    val recentGames: String,
+    /** 新纪录时间徽标：`新纪录 · 用时` / `New best time`。 */
+    val newRecordTime: String,
+    /** 新纪录步数徽标：`新纪录 · 步数` / `New best moves`。 */
+    val newRecordMoves: String,
+    val recordsEmpty: String,
+    /** 存档损坏恢复状态条（SPEC §7.2 save_corrupt）。 */
+    val saveCorrupt: String,
+    val clearData: String,
+    val clearDataConfirm: String,
+    val clearDataDone: String,
 )
 
 object PuzzleStringsBank {
@@ -113,6 +130,19 @@ object PuzzleStringsBank {
         cropTitle = "调整裁剪框",
         cropHint = "拖动框体或滑块，选择正方形区域",
         cropConfirm = "开始拼图",
+
+        recordsTitle = "图库与战绩",
+        bestTime = "最佳用时",
+        bestMoves = "最少步数",
+        completedCount = "完成局数",
+        recentGames = "最近对局",
+        newRecordTime = "新纪录 · 用时",
+        newRecordMoves = "新纪录 · 步数",
+        recordsEmpty = "完成第一局后，最佳纪录会出现在这里",
+        saveCorrupt = "存档损坏，已从备份恢复或已开新局",
+        clearData = "清除全部数据",
+        clearDataConfirm = "将删除存档、战绩与导入图片（设置保留），确定？",
+        clearDataDone = "已清除全部数据",
     )
 
     val EN_US: PuzzleStrings = PuzzleStrings(
@@ -154,6 +184,19 @@ object PuzzleStringsBank {
         cropTitle = "Adjust crop",
         cropHint = "Drag the frame or slider to choose a square area",
         cropConfirm = "Start puzzle",
+
+        recordsTitle = "Gallery & Records",
+        bestTime = "Best time",
+        bestMoves = "Best moves",
+        completedCount = "Completed",
+        recentGames = "Recent games",
+        newRecordTime = "New best time",
+        newRecordMoves = "New best moves",
+        recordsEmpty = "Complete your first puzzle and best records will appear here",
+        saveCorrupt = "Save corrupted — recovered from backup or a new game started",
+        clearData = "Clear all data",
+        clearDataConfirm = "This deletes saves, records and imported images; settings are kept. Continue?",
+        clearDataDone = "All data cleared",
     )
 
     /** 按语言取文案银行；未知值回退中文（默认语言）。 */

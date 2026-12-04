@@ -67,6 +67,40 @@ class PuzzleStringsTest {
     }
 
     @Test
+    fun wp4RecordsAndDataCopyMatchesContract() {
+        val zh = PuzzleStringsBank.ZH_CN
+        assertEquals("图库与战绩", zh.recordsTitle)
+        assertEquals("最佳用时", zh.bestTime)
+        assertEquals("最少步数", zh.bestMoves)
+        assertEquals("完成局数", zh.completedCount)
+        assertEquals("最近对局", zh.recentGames)
+        assertEquals("新纪录 · 用时", zh.newRecordTime)
+        assertEquals("新纪录 · 步数", zh.newRecordMoves)
+        assertEquals("完成第一局后，最佳纪录会出现在这里", zh.recordsEmpty)
+        assertEquals("存档损坏，已从备份恢复或已开新局", zh.saveCorrupt)
+        assertEquals("清除全部数据", zh.clearData)
+        assertEquals("将删除存档、战绩与导入图片（设置保留），确定？", zh.clearDataConfirm)
+        assertEquals("已清除全部数据", zh.clearDataDone)
+
+        val en = PuzzleStringsBank.EN_US
+        assertEquals("Gallery & Records", en.recordsTitle)
+        assertEquals("Best time", en.bestTime)
+        assertEquals("Best moves", en.bestMoves)
+        assertEquals("Completed", en.completedCount)
+        assertEquals("Recent games", en.recentGames)
+        assertEquals("New best time", en.newRecordTime)
+        assertEquals("New best moves", en.newRecordMoves)
+        assertEquals("Complete your first puzzle and best records will appear here", en.recordsEmpty)
+        assertEquals("Save corrupted — recovered from backup or a new game started", en.saveCorrupt)
+        assertEquals("Clear all data", en.clearData)
+        assertEquals(
+            "This deletes saves, records and imported images; settings are kept. Continue?",
+            en.clearDataConfirm,
+        )
+        assertEquals("All data cleared", en.clearDataDone)
+    }
+
+    @Test
     fun localesResolveAndTag() {
         assertEquals("zh-CN", PuzzleLocale.ZH_CN.tag)
         assertEquals("en-US", PuzzleLocale.EN_US.tag)
